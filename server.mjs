@@ -410,7 +410,7 @@ const hostRuntime = createHostAdapter({
     agents: { state: "available", features: ["codex", "opencode", "antigravity"] },
     notifications: { state: "available", features: ["web-push", "agent-state"] },
     secrets: { state: "available", features: ["encrypted-at-rest", "project-bindings", "metadata-api"] },
-    browser: { state: "unavailable", reason: "Moved to standalone DevMoter-Browser product." }
+    browser: { state: "unavailable", reason: "moved_to_standalone_browser_product" }
   }
 });
 const systemFeatures = createSystemFeatures({
