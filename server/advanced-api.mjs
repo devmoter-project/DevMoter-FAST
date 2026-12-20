@@ -8,8 +8,6 @@ import {
 import {
   backendAttachmentCapabilities, fetchUrlAttachment, negotiateAttachments, previewUrlInput
 } from "./attachments.mjs";
-import { createBrowserAutomation, browserAutomationPolicy } from "./browser-tool.mjs";
-import { createBrowserSessionManager } from "./browser-session.mjs";
 import { readListenerIdentity } from "./listener-identity.mjs";
 import { errorMessage } from "./error-message.mjs";
 import { readHandle, withOpenFile } from "./safe-file.mjs";
@@ -237,19 +235,6 @@ export function createAdvancedApi({ homeDir, configDir, getProjectById, env = pr
     }
     return preview;
   };
-  const browser = createBrowserAutomation({
-    configDir,
-    resolveProject: getProjectById,
-    getPreview: approvedPreview,
-    env
-  });
-  const remoteBrowser = createBrowserSessionManager({
-    configDir,
-    resolveProject: getProjectById,
-    getPreview: approvedPreview,
-    env,
-    readPreviewListener
-  });
   const routingLog = [];
 
   async function approvedOutputRoots(project) {
@@ -436,29 +421,11 @@ export function createAdvancedApi({ homeDir, configDir, getProjectById, env = pr
         return true;
       }
 
-      if (req.method === "GET" && url.pathname === "/api/advanced/browser") {
-        sendJson(res, 200, {
-          ...browser.status(url.searchParams.get("projectId") || ""),
-          policy: browserAutomationPolicy
+      if (url.pathname === "/api/advanced/browser" || url.pathname.startsWith("/api/advanced/browser/")) {
+        sendJson(res, 410, {
+          error: "Browser automation has been moved to the standalone DevMoter-Browser product.",
+          product: "DevMoter-Browser"
         });
-        return true;
-      }
-
-      if (req.method === "POST" && url.pathname === "/api/advanced/browser/start") {
-        const payload = await readJson(req, 64 * 1024);
-        sendJson(res, 200, await browser.start(payload.projectId));
-        return true;
-      }
-
-      if (req.method === "POST" && url.pathname === "/api/advanced/browser/inspect") {
-        const payload = await readJson(req, 64 * 1024);
-        sendJson(res, 200, { inspection: await browser.inspect(payload.projectId) });
-        return true;
-      }
-
-      if (req.method === "POST" && url.pathname === "/api/advanced/browser/stop") {
-        const payload = await readJson(req, 64 * 1024);
-        sendJson(res, 200, await browser.stop(payload.projectId));
         return true;
       }
 
@@ -585,8 +552,6 @@ export function createAdvancedApi({ homeDir, configDir, getProjectById, env = pr
           } catch {
             throw Object.assign(new Error("Preview target is not reachable"), { statusCode: 502 });
           }
-          await browser.stop(projectId);
-          await remoteBrowser.stopProject(projectId);
           // The listening socket identifies the process the owner approved; a
           // different process later bound to the same port is not this preview.
           const item = {
@@ -600,8 +565,6 @@ export function createAdvancedApi({ homeDir, configDir, getProjectById, env = pr
           return true;
         }
         if (req.method === "DELETE") {
-          await browser.stop(projectId);
-          await remoteBrowser.stopProject(projectId);
           previews.delete(projectId);
           sendJson(res, 200, { ok: true });
           return true;
@@ -628,5 +591,5 @@ export function createAdvancedApi({ homeDir, configDir, getProjectById, env = pr
     }
   }
 
-  return { handle, grants, artifacts, previews, browser, remoteBrowser };
+  return { handle, grants, artifacts, previews };
 }

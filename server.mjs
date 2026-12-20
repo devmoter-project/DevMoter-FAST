@@ -55,18 +55,6 @@ import { verifyUploadAttachment } from "./server/attachment-format.mjs";
 import { readFileBytesBounded, streamRequestToFile } from "./server/stream-upload.mjs";
 import { ControlPlane } from "./server/control-plane.mjs";
 import { createWorkspaceControl, handleWorkspaceControlRequest } from "./server/workspace-control.mjs";
-import { handleBrowserApiRequest } from "./server/browser-api.mjs";
-import { remoteBrowserHostCapability } from "./server/browser-session.mjs";
-import {
-  BROWSER_AGENT_PATH,
-  browserMcpClientConfig,
-  createBrowserAgentLauncher,
-  createBrowserAgentTokens,
-  bindBrowserAgentRevocation,
-  createBrowserAudit,
-  handleBrowserAgentRequest
-} from "./server/browser-agent.mjs";
-import { createBrowserSocketTickets, installBrowserWebSocketEndpoint } from "./server/browser-websocket.mjs";
 import { PasskeyAuth } from "./server/passkey-auth.mjs";
 import { normalizeProxyRoutePath } from "./server/opencode-proxy-path.mjs";
 import { createSessionModeMap, isAdapterOwnedRoute, isDirectMutationRoute, isReadOnlyMode, isSessionAgentRoute, isSessionCreateRoute, modeFromAgent, parseAgentMode, readOnlyToolsFor, resolveEffectiveAgentMode, sessionIdFromOpenCodePath } from "./server/agent-mode-policy.mjs";
@@ -99,13 +87,8 @@ import { AntigravitySettingsError, createAntigravitySettingsStore } from "./serv
 import { MULTI_API_PRESETS, assertVaultProviderDestination, createMultiApiStore, publicMultiApiProviders, reasoningCapabilityFor, runMultiApiChat, testMultiApiProvider } from "./server/multi-api.mjs";
 import { createMultiApiAttachmentStore } from "./server/multi-api-attachments.mjs";
 import { createSecretStore } from "./server/secret-store.mjs";
-import { createSecretVaultApi } from "./server/secret-vault-api.mjs";
-import { createKnowledgeStore } from "./server/knowledge-store.mjs";
-import { createKnowledgeApi } from "./server/knowledge-api.mjs";
 import { createPromptTemplateStore } from "./server/prompt-template-store.mjs";
 import { createPromptTemplateApi, isPromptTemplatePath } from "./server/prompt-template-api.mjs";
-import { createAgentRunService } from "./server/agent-run-service.mjs";
-import { createAgentRunApi } from "./server/agent-run-api.mjs";
 import { createSetupStatus } from "./server/setup/engine.mjs";
 import { executeInstallPlan, previewInstallPlan, SetupPlanError } from "./server/setup/plan.mjs";
 import { catalogFor, CATALOG_VERSION } from "./server/tools-ai/catalog.mjs";
@@ -309,32 +292,6 @@ cliMemoryMode.registerBackend("opencode", openCodeManager);
 void cliMemoryMode.load().catch(error => {
   console.error("CLI low-memory mode load failed", redactLog(errorMessage(error)));
 });
-// Browser MCP processes reach this server over loopback only, with a short-lived agent token.
-const BROWSER_AGENT_BASE_URL = `http://${HOST === "::1" ? "[::1]" : HOST === "localhost" || HOST.startsWith("127.") ? HOST : "127.0.0.1"}:${PORT}`;
-const BROWSER_MCP_CLI = fileURLToPath(new URL("./cli/devmoter.mjs", import.meta.url));
-const browserAgentTokens = createBrowserAgentTokens();
-const browserAudit = createBrowserAudit({
-  filePath: join(PROJECT_CONFIG_DIR, "browser-audit.jsonl"),
-  onError: error => console.error("Browser audit write failed", redactLog(errorMessage(error)))
-});
-const browserAgentLauncher = createBrowserAgentLauncher({
-  tokens: browserAgentTokens,
-  stateDir: PROJECT_CONFIG_DIR,
-  baseUrl: BROWSER_AGENT_BASE_URL,
-  cliPath: BROWSER_MCP_CLI,
-  enabled: () => process.env.DEVMOTER_BROWSER_AUTOMATION === "1",
-  isDeviceActive: deviceId => systemFeatures.isDeviceActive(deviceId)
-});
-const agentRunService = createAgentRunService({
-  filePath: join(PROJECT_CONFIG_DIR, "agent-runs.json"),
-  codex,
-  resolveProject: id => getProjectById(id),
-  assertExecutionAllowed: () => assertExternalBackendExecutionAllowed("codex"),
-  browserAgent: browserAgentLauncher
-});
-void agentRunService.ready().catch(error => {
-  console.error("Agent run service initialization failed", redactLog(errorMessage(error)));
-});
 const multiApiStore = createMultiApiStore({ filePath: MULTI_API_FILE, env: process.env });
 const qwenRuns = createQwenRunRegistry();
 const antigravity = createAntigravityAdapter({
@@ -405,7 +362,7 @@ const advancedApi = createAdvancedApi({
   homeDir: HOME_DIR,
   configDir: PROJECT_CONFIG_DIR,
   getProjectById
-});bindBrowserAgentRevocation(browserAgentTokens, () => advancedApi.remoteBrowser);
+});
 
 const taskWorkflow = createTaskWorkflow({ homeDir: HOME_DIR, getProjectById });
 const devWorkflows = createDevWorkflowService({
@@ -453,10 +410,9 @@ const hostRuntime = createHostAdapter({
     agents: { state: "available", features: ["codex", "opencode", "antigravity"] },
     notifications: { state: "available", features: ["web-push", "agent-state"] },
     secrets: { state: "available", features: ["encrypted-at-rest", "project-bindings", "metadata-api"] },
-    browser: remoteBrowserHostCapability({ env: process.env })
+    browser: { state: "unavailable", reason: "Moved to standalone DevMoter-Browser product." }
   }
 });
-const browserSocketTickets = createBrowserSocketTickets();
 const systemFeatures = createSystemFeatures({
   stateDir: PROJECT_CONFIG_DIR,
   appRoot: process.cwd(),
@@ -468,12 +424,7 @@ const systemFeatures = createSystemFeatures({
   host: HOST,
   version: process.env.DEVMOTER_VERSION || "0.2.0",
   publicOrigin: DEVMOTER_PUBLIC_ORIGIN,
-  trustedProxies: DEVMOTER_TRUSTED_PROXIES,
-  onDeviceRevoked: deviceId => {
-    browserSocketTickets.revokeDevice(deviceId);
-    browserAgentTokens.revokeDevice(deviceId);
-    void advancedApi.remoteBrowser.stopDevice(deviceId);
-  }
+  trustedProxies: DEVMOTER_TRUSTED_PROXIES
 });
 let authAuditErrorLogged = false;
 const authAudit = createAuthAudit({
@@ -557,30 +508,11 @@ const toolsAiService = createToolsAiService({
   },
   prepareChat: prepareToolsAiChat
 });
-const secretVaultApi = createSecretVaultApi({
-  store: secretStore,
-  authenticateDevice: req => systemFeatures.authenticate(req),
-  resolveProject: getProjectById
-});
-const knowledgeStore = createKnowledgeStore({
-  rootDir: join(HOME_DIR, ".local", "share", "devmoter-fast", "knowledge"),
-  getProjectById
-});
-const knowledgeApi = createKnowledgeApi({
-  store: knowledgeStore,
-  authenticateDevice: req => systemFeatures.authenticate(req),
-  claimOperation
-});
 const promptTemplateApi = createPromptTemplateApi({
   store: createPromptTemplateStore({
     rootDir: join(HOME_DIR, ".local", "share", "devmoter-fast", "prompt-templates"),
     getProjectById
   }),
-  authenticateDevice: req => systemFeatures.authenticate(req),
-  claimOperation
-});
-const agentRunApi = createAgentRunApi({
-  service: agentRunService,
   authenticateDevice: req => systemFeatures.authenticate(req),
   claimOperation
 });
@@ -3997,13 +3929,10 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Authenticated by a short-lived agent token (not the owner password or a device), host-local only.
-    if (url.pathname === BROWSER_AGENT_PATH || url.pathname.startsWith(BROWSER_AGENT_PATH + "/")) {
-      await handleBrowserAgentRequest(req, res, url, {
-        manager: advancedApi.remoteBrowser,
-        tokens: browserAgentTokens,
-        audit: browserAudit,
-        decide: input => workspaceControl.policy.decide(input)
+    if (url.pathname === "/internal/browser-agent" || url.pathname.startsWith("/internal/browser-agent/")) {
+      json(res, 410, {
+        error: "Browser automation has been moved to the standalone DevMoter-Browser product.",
+        product: "DevMoter-Browser"
       });
       return;
     }
@@ -4261,19 +4190,11 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === "/api/browser" || url.pathname.startsWith("/api/browser/")) {
-      if (
-        req.method !== "GET" &&
-        req.method !== "HEAD" &&
-        !claimOperation(req, res, `${req.method}:${url.pathname}`)
-      ) return;
-      if (await handleBrowserApiRequest(req, res, url, advancedApi.remoteBrowser, {
-        tickets: browserSocketTickets,
-        authenticateDevice: request => systemFeatures.authenticate(request),
-        agentTokens: browserAgentTokens,
-        audit: browserAudit,
-        resolveProject: id => getProjectById(id),
-        mcpClientConfig: browserMcpClientConfig({ baseUrl: BROWSER_AGENT_BASE_URL, cliPath: BROWSER_MCP_CLI })
-      })) return;
+      json(res, 410, {
+        error: "Browser automation has been moved to the standalone DevMoter-Browser product.",
+        product: "DevMoter-Browser"
+      });
+      return;
     }
 
     if (await controlRoute(req, res, url)) return;
@@ -4575,16 +4496,19 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (url.pathname === "/api/secrets" || url.pathname.startsWith("/api/secrets/")) {
-      if (
-        req.method !== "GET" &&
-        req.method !== "HEAD" &&
-        !claimOperation(req, res, `${req.method}:${url.pathname}`)
-      ) return;
-      if (await secretVaultApi.handle(req, res, url)) return;
+      json(res, 410, {
+        error: "Secret Vault API has been moved to the standalone DevMoter-Vault product.",
+        product: "DevMoter-Vault"
+      });
+      return;
     }
 
     if (url.pathname === "/api/knowledge/notes" || url.pathname.startsWith("/api/knowledge/notes/")) {
-      if (await knowledgeApi.handle(req, res, url)) return;
+      json(res, 410, {
+        error: "Knowledge API has been moved to the standalone DevMoter-Knowledge product.",
+        product: "DevMoter-Knowledge"
+      });
+      return;
     }
 
     if (isPromptTemplatePath(url.pathname)) {
@@ -4595,7 +4519,11 @@ const server = http.createServer(async (req, res) => {
       url.pathname.startsWith("/api/agent-runs") ||
       url.pathname.startsWith("/api/agent-fleets")
     ) {
-      if (await agentRunApi.handle(req, res, url)) return;
+      json(res, 410, {
+        error: "Agent run orchestration has been moved to the standalone DevMoter-Agent product.",
+        product: "DevMoter-Agent"
+      });
+      return;
     }
 
     if (req.method === "POST" && url.pathname === "/api/devices/bootstrap") {
@@ -5372,20 +5300,11 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-const browserSockets = installBrowserWebSocketEndpoint(server, advancedApi.remoteBrowser, browserSocketTickets, {
-  publicOrigin: DEVMOTER_PUBLIC_ORIGIN,
-  trustedProxies: DEVMOTER_TRUSTED_PROXIES,
-  isDeviceActive: deviceId => systemFeatures.isDeviceActive(deviceId),
-  audit: browserAudit
-});
-
 server.on("close", () => {
   uploadRegistry.stopPeriodicSweep();
   clearInterval(multiApiCleanupTimer);
   controlPlane.stop();
   cliMemoryMode.shutdown();
-  void agentRunService.dispose();
-  browserSockets.close();
 });
 
 for (const signal of ["SIGTERM", "SIGINT"]) {
