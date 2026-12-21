@@ -464,6 +464,7 @@ test("instruction-like text and forged fields in webhook payloads cannot alter a
     const persisted = JSON.parse(await readFile(persistedPath, "utf8"));
     persisted.triggers[0].approvalPolicy = "never";
     persisted.triggers[0].lastTriggeredAt = null;
+    persisted.webhookDeliveries = [];
     await writeFile(persistedPath, JSON.stringify(persisted, null, 2));
 
     const reloadedPlane = new ControlPlane({
@@ -626,5 +627,56 @@ test("webhook-triggered write operations remain gated behind explicit Codex appr
   } finally {
     await plane.saveQueue.catch(() => {});
     await removeTempDir(dir);
+  }
+});
+
+test("a signed webhook delivery starts its trigger once, also after a restart", async () => {
+  let runs = 0;
+  const executeTask = async () => { runs += 1; return { complete: true, cost: 0 }; };
+  const { dir, plane, cleanup } = await tempControlPlane(executeTask);
+  try {
+    const created = await plane.createTrigger({
+      name: "Issue opened", source: "github.webhook", event: "issues", backend: "codex", task: "Triage", minIntervalMs: 1000
+    });
+    const send = (target, body) => {
+      const rawBody = Buffer.from(JSON.stringify(body));
+      const signature = "sha256=" + createHmac("sha256", created.secret).update(rawBody).digest("hex");
+      return target.dispatchEvent("github.webhook", "issues", body, { rawBody, signature });
+    };
+    const settle = async (target, count) => {
+      await waitFor(async () => (await target.listRuns()).filter(run => run.status === "completed").length === count);
+      // Past the trigger's minimum interval, so only the replay check is left to refuse.
+      target.state.triggers[0].lastTriggeredAt = 1;
+    };
+    assert.equal((await send(plane, { issue: 1 })).length, 1);
+    await settle(plane, 1);
+    assert.equal((await send(plane, { issue: 1 })).length, 0);
+    assert.equal((await send(plane, { issue: 2 })).length, 1);
+    await settle(plane, 2);
+    await plane.save();
+
+    const restarted = new ControlPlane({ configDir: dir, executeTask });
+    assert.equal((await send(restarted, { issue: 1 })).length, 0);
+    assert.equal((await send(restarted, { issue: 2 })).length, 0);
+    assert.equal(runs, 2);
+  } finally {
+    await cleanup();
+  }
+});
+
+test("webhook requests that start nothing do not write the state file", async () => {
+  const { dir, plane, cleanup } = await tempControlPlane();
+  try {
+    await plane.createTrigger({ name: "Issue", source: "github.webhook", event: "issues", backend: "codex", task: "Triage" });
+    let saves = 0;
+    const save = plane.save.bind(plane);
+    plane.save = () => { saves += 1; return save(); };
+    const before = await readFile(join(dir, "control-plane.json"), "utf8");
+    assert.deepEqual(await plane.dispatchEvent("github.webhook", "push", {}, { rawBody: "{}", signature: "sha256=bad" }), []);
+    await assert.rejects(plane.dispatchEvent("github.webhook", "issues", {}, { rawBody: "{}", signature: "sha256=bad" }), { status: 401 });
+    assert.equal(saves, 0);
+    assert.equal(await readFile(join(dir, "control-plane.json"), "utf8"), before);
+  } finally {
+    await cleanup();
   }
 });

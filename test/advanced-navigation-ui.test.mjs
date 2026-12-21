@@ -44,9 +44,8 @@ test('Files & Preview tabs show only their matching sections, avoid duplicate he
  // Switch to preview
  tabs[2].click();
  assert.deepEqual(visiblePanels().map(p=>p.dataset.advPanel),['preview']);
- assert.deepEqual(visibleHeadings(),['Live web preview','Browser automation']);
+ assert.deepEqual(visibleHeadings(),['Live web preview']);
  assert.ok(!d.querySelector('[data-preview-start]').closest('.hidden, [hidden]'));
- assert.ok(!d.querySelector('[data-agent-browser-start]').closest('.hidden, [hidden]'));
  assert.ok(d.querySelector('[data-artifact-add]').closest('.hidden, [hidden]'));
 
  // Keyboard navigation moves to models and back
@@ -72,7 +71,7 @@ test('Files & Preview tabs show only their matching sections, avoid duplicate he
  assert.equal(drawer.classList.contains('hidden'),false);
  assert.equal(tabs[2].getAttribute('aria-selected'),'true');
  assert.deepEqual(visiblePanels().map(p=>p.dataset.advPanel),['preview']);
- assert.deepEqual(visibleHeadings(),['Live web preview','Browser automation']);
+ assert.deepEqual(visibleHeadings(),['Live web preview']);
 
  // Tab focus trap skips hidden panels and wraps within the active tab
  d.querySelector('[data-close]').focus();
@@ -98,7 +97,7 @@ test('Files & Preview avoids duplicate headings in Japanese locale',async t=>{
  tabs[1].click();
  assert.deepEqual(visibleHeadings(),[]);
  tabs[2].click();
- assert.deepEqual(visibleHeadings(),['ライブ Web プレビュー','ブラウザ自動操作']);
+ assert.deepEqual(visibleHeadings(),['ライブ Web プレビュー']);
  tabs[3].click();
  assert.deepEqual(visibleHeadings(),['モデル','ディレクトリ権限','OS サンドボックス']);
 });
@@ -109,7 +108,6 @@ test('Files & Preview retains all section behaviors across all four tabs',async 
  let grants=[{id:'g1',path:'/shared/ro',mode:'read'}];
  let artifacts=[{id:'a1',name:'report.json',path:'dist/report.json',size:42}];
  let livePreview=null;
- let browserSession=null;
  w.fetch=async(url,options)=>{
   const path=String(url);const method=(options?.method||'GET').toUpperCase();
   const ok=body=>new Response(JSON.stringify(body),{status:200});
@@ -124,10 +122,6 @@ test('Files & Preview retains all section behaviors across all four tabs',async 
   if(path.endsWith('/web-preview')&&method==='GET')return ok({preview:livePreview});
   if(path.endsWith('/web-preview')&&method==='POST'){livePreview={host:'127.0.0.1',port:3000,url:'/api/live-preview/proxy/p1/'};return ok({preview:livePreview});}
   if(path.endsWith('/web-preview')&&method==='DELETE'){livePreview=null;return ok({ok:true});}
-  if(path.startsWith('/api/advanced/browser?'))return ok({capability:{enabled:true,available:true,binary:'chromium'},session:browserSession});
-  if(path==='/api/advanced/browser/start'&&method==='POST'){browserSession={active:true,sandboxed:true,startedAt:1};return ok({session:browserSession});}
-  if(path==='/api/advanced/browser/inspect'&&method==='POST')return ok({inspection:{content:'<h1>App</h1>',truncated:false,sandboxed:true}});
-  if(path==='/api/advanced/browser/stop'&&method==='POST'){browserSession=null;return ok({ok:true});}
   if(path==='/api/advanced/models')return ok({models:[{id:'gpt-mini',label:'GPT Mini',providerId:'openai',local:false,available:true,capabilities:{vision:false,tools:true,reasoning:true}},{id:'vision-pro',label:'Vision Pro',providerId:'openai',local:false,available:true,capabilities:{vision:true,tools:true,reasoning:true}}]});
   if(path==='/api/advanced/models/run'&&method==='POST')return ok({text:'Model OK',handledBy:{providerId:'openai',model:'vision-pro'},routing:{}});
   if(path==='/api/advanced/grants'&&method==='GET')return ok({grants});
@@ -174,17 +168,12 @@ test('Files & Preview retains all section behaviors across all four tabs',async 
  await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
  assert.match(d.querySelector('[data-artifacts]').textContent,/bundle\.js/);
 
- // Web preview & browser tab: live preview start/stop + browser start/inspect/stop
+ // Web preview tab: live preview start/stop
  d.querySelector('[data-adv-tab="preview"]').click();
  d.querySelector('[data-preview-port]').value='3000';
  d.querySelector('[data-preview-start]').click();
  await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
  assert.equal(d.querySelector('[data-live-frame]').classList.contains('hidden'),false);
- d.querySelector('[data-agent-browser-start]').click();
- await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
- d.querySelector('[data-agent-browser-inspect]').click();
- await new Promise(r=>setImmediate(r));
- assert.equal(d.querySelector('[data-agent-browser-result]').textContent,'<h1>App</h1>');
  d.querySelector('[data-preview-stop]').click();
  await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
  assert.equal(d.querySelector('[data-live-frame]').classList.contains('hidden'),true);

@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import { createHash, randomUUID } from "node:crypto";
 import { AcpAdapter, createAgentAdapterRegistry, normalizeAcpEnvPassthrough } from "./acp-adapter.mjs";
 import { errorMessage } from "./error-message.mjs";
+import { createSerialQueue, writeJsonAtomic } from "./json-file.mjs";
 import { assertExternalBackendExecutionAllowed } from "./advanced-features.mjs";
 import { verificationExecutionPlan } from "./verification-sandbox.mjs";
 
@@ -531,19 +532,24 @@ export function createDevWorkflowService({ homeDir, codex, projectResolver, conf
     try {
       const body = await readFile(settingsPath, "utf8");
       if (Buffer.byteLength(body, "utf8") > 524288) throw new Error("Dev workflow settings are too large");
-      return normalizeDevWorkflowSettings(safeJson(body, {}));
+      const parsed = safeJson(body, null);
+      // Defaults here would be written over the damaged file by the next change.
+      if (!plain(parsed)) throw new Error("Dev workflow settings are damaged; they were left unchanged");
+      return normalizeDevWorkflowSettings(parsed);
     } catch (error) {
-      if (error?.code && error.code !== "ENOENT") throw error;
+      if (error?.code !== "ENOENT") throw error;
       return normalizeDevWorkflowSettings({});
     }
   }
 
   async function writeSettings(value) {
     const settings = normalizeDevWorkflowSettings(value);
-    await mkdir(configDir, { recursive: true, mode: 0o700 });
-    await writeFile(settingsPath, JSON.stringify(settings, null, 2), { mode: 0o600 });
+    await writeJsonAtomic(settingsPath, settings);
     return settings;
   }
+
+  // Every change reads, merges and writes; running them one at a time keeps each of them.
+  const changeSettings = createSerialQueue();
 
   async function getProject(projectId) {
     if (!projectId) throw new Error("projectId is required");
@@ -1306,7 +1312,7 @@ export function createDevWorkflowService({ homeDir, codex, projectResolver, conf
       const settings = await readSettings();
       return options.masked === false ? settings : maskWorkflowSettings(settings);
     },
-    async updateSettings(value) {
+    updateSettings: value => changeSettings(async () => {
       const current = await readSettings();
       const next = normalizeDevWorkflowSettings(deepMerge(current, value));
       for (const server of next.mcp.servers) {
@@ -1316,7 +1322,7 @@ export function createDevWorkflowService({ homeDir, codex, projectResolver, conf
         }
       }
       return maskWorkflowSettings(await writeSettings(next));
-    },
+    }),
     capabilities,
     sessionContext,
     review,
@@ -1325,9 +1331,9 @@ export function createDevWorkflowService({ homeDir, codex, projectResolver, conf
     runVerification: verify,
     repair,
     testMcpServer: testMcp,
-    saveMcpServer,
-    setMcpEnabled,
-    removeMcpServer,
+    saveMcpServer: input => changeSettings(() => saveMcpServer(input)),
+    setMcpEnabled: input => changeSettings(() => setMcpEnabled(input)),
+    removeMcpServer: input => changeSettings(() => removeMcpServer(input)),
     approveExtension,
     probeAcp
   };

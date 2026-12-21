@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-REPO_URL="${DEVMOTER_REPO_URL:-https://github.com/syr4wpywkk-collab/DevMoter-FAST.git}"
+REPO_URL="${DEVMOTER_REPO_URL:-https://github.com/devmoter-project/DevMoter-FAST.git}"
 INSTALL_DIR="${DEVMOTER_INSTALL_DIR:-$HOME/.local/share/devmoter-fast}"
 SCRIPT_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." 2>/dev/null && pwd || true)"
 

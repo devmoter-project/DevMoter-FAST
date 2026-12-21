@@ -1,5 +1,7 @@
 # Remote Browser Step 0 セキュリティ検証（子C）
 
+> 過去の調査記録です。リモートブラウザは DevMoter-Browser に移り、このリポジトリにはありません。
+
 対象: `acceb51`（main HEAD）と `remote-browser-plan.md`。この文書は PR1（CDP 基盤）に入る前の、セキュリティ前提の調査結果と必須要件をまとめたものです。コードは変更していません。
 
 ## 1. 現状コードの所見

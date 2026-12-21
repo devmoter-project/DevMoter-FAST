@@ -2,9 +2,9 @@
 
 **把编程代理装进一个口袋大小的控制平面。📱**
 
-**iOS 应用（未签名 IPA）：** [下载 DevMoter.ipa](https://github.com/syr4wpywkk-collab/DevMoter-FAST/releases/download/ios-latest/DevMoter.ipa) — 请使用你自己的侧载工具签名并安装。应用通过二维码配对连接 PC 上的 DevMoter server。
+**iOS 应用（未签名 IPA）：** [下载 DevMoter.ipa](https://github.com/devmoter-project/DevMoter-FAST/releases/download/ios-latest/DevMoter.ipa) — 请使用你自己的侧载工具签名并安装。应用通过二维码配对连接 PC 上的 DevMoter server。
 
-[![CI](https://github.com/syr4wpywkk-collab/DevMoter-FAST/actions/workflows/ci.yml/badge.svg)](https://github.com/syr4wpywkk-collab/DevMoter-FAST/actions/workflows/ci.yml)
+[![CI](https://github.com/devmoter-project/DevMoter-FAST/actions/workflows/ci.yml/badge.svg)](https://github.com/devmoter-project/DevMoter-FAST/actions/workflows/ci.yml)
 
 [English](./README.md) · [日本語](./README.ja.md) · **简体中文**
 
@@ -39,13 +39,13 @@ Codex、OpenCode、仓库、凭据、终端、Git 工作流和主机集成继续
 
 | 功能 | 状态与限制 |
 | --- | --- |
-| 远程浏览器 | **已实现，实验性，默认关闭。** 在隔离的主机 Chromium 中显示项目的 localhost 实时预览，支持手机触控、滚动、输入及从代理接管操作；提供本地 MCP 代理操作路径。需要 `DEVMOTER_BROWSER_AUTOMATION=1`、Chromium、bubblewrap。**不是通用互联网浏览器**；ARM64、真实手机和真实代理联动仍有未验证部分。参见 [文档](./docs/REMOTE_BROWSER.md)。 |
+| 远程浏览器 | **不在本仓库中。** 已迁移到 [DevMoter-Browser](https://github.com/devmoter-project/DevMoter-Browser)；`/api/browser*` 返回 `410 Gone`。 |
 | 数据库 | **仍需确认具体实现和集成范围。** 已有主机侧项目状态及实验性本地索引，但不能据此宣称通用数据库或 DevMoter Base 已完整集成。 |
 | Office | **部分实现，集成仍在进行。** FAST 的构建包含 `npm run build:office`，但这不意味着完整 Office 格式兼容，也不意味着独立的 DevMoter Office 和 Rust Math Engine 已完全整合。 |
 
 ### 安全警告：使用风险较高
 
-**本项目仍在持续安全审查与加固，使用可能带来重大风险。** 主机、浏览器、凭据、依赖或配置受攻击时，本地文件、仓库和代理权限可能受到影响。仅建议在可信的单用户私有主机上使用非敏感测试数据并做好备份；服务保持绑定 localhost，远程访问使用 Tailscale Serve 等私有 HTTPS。**不要直接暴露在公网。** 实验性功能不代表已通过生产安全验证。参见 [安全政策](./SECURITY.md)、[威胁模型](./THREAT_MODEL.md) 和 [远程浏览器](./docs/REMOTE_BROWSER.md)。
+**本项目仍在持续安全审查与加固，使用可能带来重大风险。** 主机、浏览器、凭据、依赖或配置受攻击时，本地文件、仓库和代理权限可能受到影响。仅建议在可信的单用户私有主机上使用非敏感测试数据并做好备份；服务保持绑定 localhost，远程访问使用 Tailscale Serve 等私有 HTTPS。**不要直接暴露在公网。** 实验性功能不代表已通过生产安全验证。参见 [安全政策](./SECURITY.md) 和 [威胁模型](./THREAT_MODEL.md)。
 
 ## 为什么是 v3？
 
@@ -58,7 +58,7 @@ v3 将这个想法扩展为真正的**控制平面**：
 - 不再依赖复制粘贴 patch，而是进入 Git/GitHub 工作流；
 - 引入 Reviewed Changes、worktree 与面向 PR 的任务流程；
 - 支持 model/provider routing 与 API Chat；
-- 提供 persistent terminal 与 project context 工具；
+- 提供 project context 工具；
 - 提供 host integration 与 bounded automation；
 - 强化 Origin、filesystem、RPC、credential 与 approval 边界；
 - 从一开始按 mobile-first 设计，而不是把桌面 UI 挤进手机屏幕。
@@ -87,7 +87,7 @@ Phone / tablet / browser / PWA / iOS client
        └─────────┼─────────┘
                  ▼
      Projects · Git · Reviews
-      Terminal · Tools · Tasks
+      Tools · Tasks           
                  │
                  ▼
              Linux host
@@ -123,8 +123,6 @@ DevMoter 明确区分 **Shipped / Experimental / Planned**。UI 中出现入口�
 | Session control | 🧪 Experimental | handoff、follow-up、checkpoint、rewind/fork、transcript search、background-run controls |
 | Reviewed Changes / Tasks | 🧪 Experimental | proposal review、hunk decision、drift check、apply/commit、worktree、PR flow |
 | Project context / local index | 🧪 Experimental | bounded project search、structure/symbol context、local indexing |
-| Persistent terminal | 🧪 Experimental | authenticated project-scoped terminal、bounded replay、reconnect |
-| Remote browser | 🧪 Experimental | 需 `DEVMOTER_BROWSER_AUTOMATION=1` 选择启用；仅限项目的 loopback live preview；手机端画面串流、点击/滚动/IME 输入、用户接管、经 `devmoter browser-mcp` 的 agent 操作。详见 [Remote browser](./docs/REMOTE_BROWSER.md) |
 | API Chat / model routing | 🧪 Experimental | configurable provider/model、reasoning mode、routing/failover、image attachment |
 | Qwen Code | 🧪 Experimental | 本地 Qwen Code CLI 聊天（streaming、stop、设备内聊天历史、model 选择、“Add API”）与 Local Integrations 启动卡；需要本地安装 Qwen Code CLI；UI 默认隐藏（feature flag） |
 | Developer workflows | 🧪 Experimental | Skills、Rules、MCP 管理、可选 ACP、Extensions、验证/审查工作流；成熟度因功能而异 |
@@ -219,7 +217,7 @@ Experimental 的 Reviewed Changes 工作流包括：
 
 目标不是把自主修改藏起来，而是让关键 mutation **可检查、有限制**。
 
-## Local context / Terminal
+## Local context
 
 v3 还加入了聊天之外的 host-local developer surface。
 
@@ -227,10 +225,9 @@ Experimental 能力包括：
 
 - project structure / symbol context；
 - bounded local full-text index；
-- sensitive/vendor path exclusion；
-- 可 reconnect 的 project-scoped terminal；
-- bounded terminal output replay；
-- mobile-friendly terminal control。
+- sensitive/vendor path exclusion。
+
+终端已迁移到 [DevMoter-Terminal](https://github.com/devmoter-project/DevMoter-Terminal)。
 
 这些能力围绕 registered project boundary 设计，而不是提供 unrestricted browser-side shell。
 
@@ -311,7 +308,7 @@ Security / integration audit 仍在持续。Experimental surface 可能发生变
 ### Install
 
 ```bash
-git clone https://github.com/syr4wpywkk-collab/DevMoter-FAST.git
+git clone https://github.com/devmoter-project/DevMoter-FAST.git
 cd DevMoter-FAST
 npm ci
 bash scripts/start-pocket.sh
@@ -370,7 +367,7 @@ tailscale serve status --json
 | [Developer workflows](./docs/developer-workflows.md) | extensions / MCP / ACP / skills / rules |
 | [iOS / AltStore](./docs/ios-altstore.md) | iOS client build / install |
 | [Linux to iPhone](./docs/iphone-linux.ja.md) | 从 Linux 向 iPhone 导入的 walkthrough |
-| [Browser automation sandbox](./docs/BROWSER_AUTOMATION_SANDBOX.md) | browser automation boundary |
+| [OS sandbox](./docs/BROWSER_AUTOMATION_SANDBOX.md) | DevMoter 自有工具的沙箱策略 |
 | [Remote-control security](./docs/remote-control-security.md) | host registry / automation security |
 | [Auth v2](./docs/auth-v2.md) | owner sign-in：GitHub / Google / Microsoft、passkey、local recovery |
 | [Release smoke](./RELEASE_SMOKE.md) | 真机 release checklist |

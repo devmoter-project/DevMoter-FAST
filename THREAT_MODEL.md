@@ -35,7 +35,7 @@ DevMoter-native authentication is an application access boundary, but it is not 
 6. **DevMoter ↔ GitHub CLI** — the host `gh` session is privileged; the browser cannot choose arbitrary executables or clone destinations.
 7. **DevMoter ↔ host integrations** — installed CLIs and desktop launch targets are trusted local software but remain privileged.
 8. **Automation/event boundary** — a trigger is data, not blanket authority; schedules/events must not bypass existing boundaries.
-9. **DevMoter ↔ remote browser** — an opt-in, bubblewrap-sandboxed host Chromium driven over a private CDP pipe; page content and DOM are untrusted, and agents reach it only through `/api/browser/agent*` with a scoped token (see [Remote browser](#remote-browser)).
+9. **DevMoter ↔ remote browser** — no longer part of DevMoter FAST. The remote browser moved to DevMoter-Browser and `/api/browser*` answers `410 Gone`.
 
 ### 検出事項の分類
 
@@ -47,8 +47,8 @@ DevMoter-native authentication is an application access boundary, but it is not 
 | HTTP API／所有者認証 | [`server.mjs`](server.mjs)、[`server/auth-guard.mjs`](server/auth-guard.mjs) | ブラウザ → HTTP API |
 | エージェント／外部プロバイダー | [`server/opencode-api.mjs`](server/opencode-api.mjs)、[`server/codex-bridge.mjs`](server/codex-bridge.mjs)、[`server/multi-api.mjs`](server/multi-api.mjs) | DevMoter → エージェントまたは外部プロバイダー |
 | プロジェクト／ファイル／Git | [`server/project-index.mjs`](server/project-index.mjs)、[`server/safe-file.mjs`](server/safe-file.mjs)、[`server/github.mjs`](server/github.mjs) | DevMoter → ホストのファイルシステムまたは Git |
-| ターミナル／ホスト制御 | [`server/terminal-websocket.mjs`](server/terminal-websocket.mjs)、[`server/host/`](server/host/) | 端末 → ターミナルセッション |
-| シークレット保管庫 | [`server/secret-vault-api.mjs`](server/secret-vault-api.mjs)、[`server/secret-store.mjs`](server/secret-store.mjs) | ペアリング済み端末 → 保管庫 |
+| ホスト制御 | [`server/host/`](server/host/) | 端末 → ホスト機能の一覧 |
+| シークレット保管 | [`server/secret-store.mjs`](server/secret-store.mjs) | FAST 自身のプロバイダー認証情報のみ。保管庫の API は DevMoter-Vault に移管済み |
 | デプロイ／自動化 | [`systemd/`](systemd/)、[`scripts/`](scripts/)、[`server/automation-api.mjs`](server/automation-api.mjs) | 外部イベント → 自動化 |
 | DeepSeek モバイル接続シェル | [`deepseek-harness-mobile/`](deepseek-harness-mobile/) | モバイル接続シェル → 公式 DSH Web UI |
 
@@ -160,51 +160,27 @@ The checks are independent. Authentication establishes who is calling; a session
 | Check | Existing coverage | vNext requirement |
 |---|---|---|
 | AUTH | Basic auth / external owner session at HTTP dispatch; optional passkey gate | Keep mandatory on all control APIs, including streams and future WebSocket upgrades. |
-| DEVICE/TRUST | Terminal HTTP and workspace-control routes require an active paired-device token; Secret Vault management and Vault-backed API Chat operations also require an active paired-device credential. Terminal sessions bind to a device ID; revocation closes that device's sockets and managed PTYs. The remote host registry's trust label is not authorization. | Remote browser sessions are bound to exactly one principal (the starting device, or a device-less agent token); an unowned session is never shared. Revocation stops them, closes their viewer sockets, cancels starts in progress and revokes their socket tickets and agent tokens; revoking an agent token stops the sessions it started. Extend resource binding consistently to Agent and Host APIs; reduce script-readable device-token exposure. |
-| ORIGIN | Exact same-origin mutation checks; WebSocket ticket carries the validated Origin and is single-use | Keep handshake and reconnect checks covered as the terminal protocol evolves. |
-| SESSION | Terminal ID plus 256-bit capability; persistent capability hash is rotated on explicit claim and TTL/revocation remove access | Extend revocation to provider/agent sessions; add fresh authentication for sensitive session transfer. |
-| CAPABILITY | Narrow existing Codex RPC allowlist, agent modes, workspace policy; terminal has explicit entry header | Define operation-level permissions for the new Host protocol; unknown action means deny. |
-| RESOURCE OWNERSHIP | Registered Project IDs, project-path revalidation, and terminal owner-device checks on HTTP and socket ticket upgrade | Apply owner + project + host checks to every Host capability and async completion. |
-| POLICY | Workspace edits default to ask; browser preview is opt-in and loopback-only; remote-browser agent actions check token capability, then workspace rules for `browser.read` / `browser.act` (an `ask` rule denies; an unknown policy result or policy error denies) | Centralize policy evaluation for the six action classes; stricter deny/ask rule wins. |
+| DEVICE/TRUST | Workspace-control routes and routes that execute on the host require an active paired-device token (or a local session). The remote host registry's trust label is not authorization. | Extend resource binding consistently to Agent and Host APIs; reduce script-readable device-token exposure. |
+| ORIGIN | Exact same-origin mutation checks | Keep the checks covered as routes are added. |
+| SESSION | Owner session at HTTP dispatch | Extend revocation to provider/agent sessions; add fresh authentication for sensitive session transfer. |
+| CAPABILITY | Narrow existing Codex RPC allowlist, agent modes, workspace policy | Define operation-level permissions for the new Host protocol; unknown action means deny. |
+| RESOURCE OWNERSHIP | Registered Project IDs, and project-path revalidation | Apply owner + project + host checks to every Host capability and async completion. |
+| POLICY | Workspace edits default to ask | Centralize policy evaluation for the six action classes; stricter deny/ask rule wins. |
 | ACTION | Fixed local launchers and validated endpoint schemas | Use fixed executables/arguments and bounded resources; no browser-provided shell command, cwd, or secret value. |
 | AUDIT | Automation/control-plane records selected lifecycle events | Record actor, capability, resource, decision, confirmation, and outcome; exclude tokens and secret values. |
 
-### Current terminal boundary and device revocation
+### Terminal and device identity
 
-On the current MAR-12/MAR-15 stack, terminal HTTP operations require DevMoter application authentication and a valid trusted-device token. The server binds each new session to the trusted device ID, checks that identity on metadata, output, input, resize-ticket, and termination requests, and re-resolves the registered project path. Persistent-session claims are explicit transfers: they rotate the session capability and bind the new owner device. Persistent sessions created before device binding can be claimed by an active trusted device.
+The terminal is no longer part of DevMoter FAST; it moved to DevMoter-Terminal, and this server has no terminal routes or terminal WebSocket.
 
-Browser trust/pairing now stores the opaque device credential in an HttpOnly, SameSite=Strict cookie rather than script-readable local storage; HTTPS deployments also mark it Secure. The server still accepts the explicit device-token header for non-browser compatibility, but browser UI code does not read or persist that bearer. This blocks straightforward token theft by same-origin JavaScript, but XSS is still serious because a compromised same-origin script can issue authenticated actions through the browser and can read in-progress form inputs. This is device identity within the single-owner model, not a separate human-user authorization system. Revoking a trusted device expires the browser device cookie, closes its active terminal sockets, terminates its in-memory and managed tmux sessions, invalidates its pending socket tickets, and removes persistent metadata. If the metadata store is corrupt, revocation kills all sessions in the private DevMoter tmux namespace rather than leaving unidentifiable managed sessions running.
-
-WebSocket attachment requires the existing single-use same-Origin ticket. The ticket is bound server-side to the session's owner device and that device is checked again at upgrade. Device revocation also closes already attached sockets. A stolen application password without a trusted device token cannot create or operate terminal sessions.
-
-The live PTY count remains bounded to four per server process. The count is checked immediately before registration without an intervening await, so concurrent HTTP requests cannot pass the cap together. Spawn errors close the session and release the allowance. This cap does not provide per-session CPU/memory quotas or request rate limits.
+Browser trust/pairing stores the opaque device credential in an HttpOnly, SameSite=Strict cookie rather than script-readable local storage; HTTPS deployments also mark it Secure. The server still accepts the explicit device-token header for non-browser compatibility, but browser UI code does not read or persist that bearer. This blocks straightforward token theft by same-origin JavaScript, but XSS is still serious because a compromised same-origin script can issue authenticated actions through the browser and can read in-progress form inputs. This is device identity within the single-owner model, not a separate human-user authorization system.
 
 ### Threat-to-control tracking
 
 | Threat | Current / next control | Remaining work |
 |---|---|---|
-| PTY hijack / unauthorized replay | App auth + trusted device identity + high-entropy session capability; explicit claim rotates and rebinds | Fresh authentication for takeover, bounded auth attempts, and rate limits. |
-| WebSocket auth/Origin bypass | Single-use same-Origin ticket bound to session and active device; device revocation closes existing sockets | Add handshake/reconnect regression coverage for future protocol changes. |
 | Arbitrary cwd / path traversal | Project ID resolves server-side; project path is revalidated at attach/use | Host protocol must keep all path resolution server-owned and symlink-aware. |
 | Secret exfiltration / confused deputy | Encrypted Host vault, opaque references, paired-device-gated metadata/write/migration API, explicit user-confirmed migration of eligible file-backed providers, canonical preset endpoint and project checks before Host-side API Chat resolution, key sent only in upstream auth header, response redaction, mobile UI with no Reveal/Copy path, and no public HTTP resolve route | Migrate remaining env/custom provider credentials; extend the same server policy to Agent/Browser use; add fresh reauthentication for sensitive disclosure, audit coverage, and complete log/context redaction. A same-origin script compromise can still act with the paired-device token and read in-progress form inputs. |
 | Agent privilege inheritance | Agent mode and workspace policy exist; external agent sandbox limits are documented | Separate action grants; no ambient Host/terminal/secrets inheritance; explicit escalation/approval path. |
-| Browser profile/token theft | Local preview uses a fresh temporary browser profile and loopback targets only; the remote browser adds device ownership, idle/lifetime limits, a private CDP pipe, mandatory bubblewrap and a JSONL audit | Keep the preview-only boundary; general web mode needs SSRF/private-network controls and per-origin approval before it is enabled. |
-| Resource exhaustion | PTY live-session cap and bounded per-session scrollback; managed subagent runtime defaults to 8 active runs and 8 active fleets across direct, nested and fleet submissions (fleet work waits for capacity). | Managed run counts are logical admission limits, not process quotas; native CLI sessions and other execution paths are not covered. Add input/connection rate limits, confirmed backend termination, bounded retained history and OS-level CPU/memory/process budgets. |
+| Resource exhaustion | Managed subagent runtime defaults to 8 active runs and 8 active fleets across direct, nested and fleet submissions (fleet work waits for capacity). | Managed run counts are logical admission limits, not process quotas; native CLI sessions and other execution paths are not covered. Add input/connection rate limits, confirmed backend termination, bounded retained history and OS-level CPU/memory/process budgets. |
 | Unsafe automation / prompt injection | Event payloads are labeled untrusted; schedules preserve normal approval | Keep policy server-owned for every trigger and future Computer Use action. |
-
-## Remote browser
-
-The remote browser (`/api/browser*`, `devmoter browser-mcp`; [docs/REMOTE_BROWSER.md](docs/REMOTE_BROWSER.md)) is Experimental and off unless `DEVMOTER_BROWSER_AUTOMATION=1`.
-
-| Threat | Control in the current code | Residual risk |
-|---|---|---|
-| Browsing outside the intended target (SSRF, intranet, public sites) | Only the project's user-started loopback live preview origin loads: Chromium runs in an empty network namespace whose only exit is a relay to the preview listener it started with (no DNS, other ports, hosts or UDP), and it also routes all other traffic to a dead proxy, CDP `Fetch` interception fails off-origin requests, `navigate` rejects other origins and schemes, popups are denied. Changing or stopping the preview cancels a start in progress and stops the session; another process taking over the preview port stops its actions and relay. | The preview app itself can still make server-side requests; external page subresources are blocked, not proxied. General web mode is not implemented. |
-| CDP takeover by local processes or agents | CDP uses `--remote-debugging-pipe` owned by DevMoter; no debugging port is opened; agents never receive CDP. | A compromise of the DevMoter process itself is out of scope. |
-| Credential or profile theft | Fresh `0700` profile per session, deleted on stop; the personal profile is never mounted; Chromium runs under bubblewrap (fail closed) with its own sandbox enabled; downloads, dialogs and permission prompts are denied. | Data typed into the preview page lives in that session until stop. |
-| Viewing or driving another device's session | Every route needs an active trusted device; sessions are device-bound; WebSocket tickets are single use, 20 s, bound to session, device, Origin and driver generation; device revocation stops sessions and revokes tickets and agent tokens. | Same-origin XSS in DevMoter can act as the paired device. |
-| Agent overreach | `dmba_` tokens are host-local only (loopback peer and Host, no Origin/cookie/forwarding headers), scoped to one project and `browser.read` / `browser.act`, capped by the Agent Run policy and parent run, revoked at run end or restart. Script evaluation is never allowed; an `ask` rule denies; the user can always take control and the agent cannot take it back while the user drives. | Agent actions are allowed by default inside the preview origin when no workspace rule matches. |
-| Prompt injection through page content | `browser_snapshot` output is labelled untrusted page data; agents act only through fixed-schema actions. | A malicious preview page can still try to steer an agent within the preview origin. |
-| Resource exhaustion | At most 2 sessions per host, one per project, 2 viewers, idle stop 10 min, lifetime 2 h, ACK-paced frames with size caps, 60 client messages/s, bounded text/DOM/screenshot sizes. | No per-session CPU/memory quota. |
-| Missing accountability | Starts, stops, driver changes, token issue/revoke and every user (HTTP and WebSocket) and agent action go to `browser-audit.jsonl` (`0600`); typed text is recorded only as its length. | The audit log is local and not tamper-evident. |
-
-Not yet verified: ARM64 hosts, the Debian `chromium` package, real Codex/OpenCode launches of `devmoter browser-mcp`, and real phones. CI skips the real-Chromium tests.

@@ -13,7 +13,7 @@
 
 ### 今回のラベル変更
 
-- **リモートブラウザ（Remote browser）**: 新規行として **`実験的・オプトイン・プレビューのオリジン限定`**（`Experimental; opt-in, preview origin only`）で追加しました。実 Chromium テストは CI で skip され、ARM64・Debian の Chromium パッケージ・実 Codex / OpenCode からの MCP 起動が未検証のためです。Host Protocol の `browser` は条件を満たすと `available` を返すようになりました（#11）。
+- **リモートブラウザ（Remote browser）**: 2026-12-20 に DevMoter-Browser へ移管したため、**`移管済み・提供なし`** に変更しました。
 
 - **GitHub Workspace**: `実装済み・範囲限定`（`Shipped; scope-limited` / `✅ Shipped`）→ **`実験的・範囲限定`**（`Experimental; scope-limited` / `🧪 Experimental`）へ引き下げました。
   - **理由**: `server.mjs` / `server/github.mjs` に `/api/github/*` のルートは存在するものの、自動テストは `validateRepoIdentity`・symlink/`.git` file 拒否・UI 文字列チェックのみで、`/api/github/*` の HTTP 統合テストおよび `githubStatus` / `listGithubRepos` / `listGithubBranches` / 正常系 `openGithubRepo` / `fetchGithubRepo` の自動テストが未整備です。また [docs/GITHUB_WORKSPACE_DEVICE_SMOKE.md](./GITHUB_WORKSPACE_DEVICE_SMOKE.md)（#13）でも実機 Chromebook + iPhone 受け入れゲートが未完了（`required testing, not completed testing`）と明記されています。
@@ -30,15 +30,15 @@
 | 4 | [Tools AI](#4-tools-ai) | 実験的 (`Experimental`) | `/api/tools-ai/*` | `server.mjs`, `server/tools-ai/*.mjs`, `src/tools-ai.ts` | `test/tools-ai-catalog.test.mjs`, `test/tools-ai-planner.test.mjs`, `test/tools-ai-runtime.test.mjs`, `test/tools-ai-server.integration.test.mjs`, `test/tools-ai-ui.test.mjs`, `test/tools-ai-unavailable-fails.test.mjs` | 実外部 LLM プロバイダ品質、実 iOS Safari キーボード/safe-area、v2 書き込み系操作 |
 | 5 | [Reviewed Changes](#5-reviewed-changes) | 実験的 (`Experimental`) | `/api/workflow/projects/:projectId/*` | `server.mjs`, `server/task-workflow.mjs`, `src/workflow.ts` | `test/task-workflow.test.mjs`, `test/review-overlay-ui.test.mjs`, `e2e/unified-workspace-tabs.test.mjs` | `/api/workflow/*` の実 HTTP サーバー統合テスト、実 GitHub PR/Issue (`gh`)・`git push`、実機レビュー操作 |
 | 6 | [Session Control](#6-session-control) | 実験的 (`Experimental`) | `/api/session-control/*`, `/api/agent-runs*`, `/api/agent-fleets*`, `/api/workspace-control/*`, `/api/codex/rpc`（`thread/fork`） | `server.mjs`, `server/session-control.mjs`, `server/agent-run-service.mjs`, `server/agent-run-api.mjs`, `server/workspace-control.mjs`, `src/session-control.ts`, `src/session-search-query.mjs` | `test/session-control-reliability.test.mjs`, `test/session-control-security.test.mjs`, `test/session-control-ui-contract.test.mjs`, `test/session-search-query.test.mjs`, `test/agent-run-api.test.mjs`, `test/agent-run-service.test.mjs` ほか | `/api/session-control/checkpoints`・`ownership`・`events` の HTTP 統合テスト、実エージェント再起動復旧 |
-| 7 | [Terminal](#7-terminal) | 実験的 (`Experimental`) | `/api/terminal/sessions*`, WebSocket `/api/terminal/sessions/:id/socket` | `server.mjs`, `server/terminal.mjs`, `server/terminal-websocket.mjs`, `server/terminal-session-store.mjs` | `test/terminal-auth.test.mjs`, `test/terminal-persistence.test.mjs`, `test/terminal-sessions-security.test.mjs`, `test/terminal-websocket.integration.test.mjs`, `test/terminal-gate-flow.test.mjs` ほか | 実 `tmux` + `systemd` 再起動跨ぎ（`KillMode=control-group`）、macOS/Windows/WSL 実機、モバイル実端末入力 |
+| 7 | [Terminal](#7-terminal) | **移管済み・提供なし** (`Moved to DevMoter-Terminal`) | — | — | — | — |
 | 8 | [API Chat / Routing](#8-api-chat--routing) | 実験的 (`Experimental`) | `/api/llm/*`, `/api/advanced/models*`, `/api/advanced/providers` | `server.mjs`, `server/multi-api.mjs`, `server/multi-api-attachments.mjs`, `server/advanced-api.mjs`, `server/advanced-features.mjs`, `src/api-chat.ts`, `src/model-routing.mjs` | `test/multi-api.test.mjs`, `test/multi-api-v3-integration.test.mjs`, `test/multi-api-vault-integration.test.mjs`, `test/api-chat-conversations.test.mjs`, `test/model-routing.test.mjs`, `test/advanced-features.test.mjs` ほか | 実外部プロバイダ API との疎通・障害時フェイルオーバー、実機添付・UI 検証 |
 | 9 | [Qwen Code](#9-qwen-code) | 実験的・ローカルに Qwen Code CLI が必要 (`Experimental; requires a locally installed Qwen Code CLI`) | `/api/qwen/chat`, `/api/qwen/models`, `/api/qwen/providers`, `/api/qwen/chat/cancel`, `/api/integrations/qwen/launch`, `/api/integrations/status` | `server.mjs`, `server/qwen-chat.mjs`, `server/qwen-models.mjs`, `server/qwen-code-providers.mjs`, `server/integrations.mjs`, `src/feature-flags.mjs`, `src/qwen-chat.ts`, `src/qwen-model-picker.ts` | `test/qwen-chat.test.mjs`, `test/qwen-models.test.mjs`, `test/qwen-chat-ui.test.mjs`, `test/qwen-ui-gate.test.mjs`, `test/integrations-ui.test.mjs`, `test/integration-launch-contracts.test.mjs` | 既定では UI 非公開（`src/feature-flags.mjs` の `QWEN_UI_ENABLED = false`）、実 `qwen` CLI バイナリ実行、各種 Qwen Code バージョン・プロバイダ互換性、`/api/qwen/*` の実 HTTP サーバー統合テスト |
 | 10 | [Developer Workflows](#10-developer-workflows) | 機能ごとに異なる (`Mixed; see docs`) | `/api/dev/*`, `/api/agent-runs*`, `/api/agent-fleets*` | `server.mjs`, `server/dev-workflows.mjs`, `server/acp-adapter.mjs`, `server/agent-run-service.mjs`, `server/agent-run-api.mjs`, `src/dev-workflows-ui.ts` | `test/dev-workflows.test.mjs`, `test/developer-workflow-hardening.test.mjs`, `test/acp-adapter.test.mjs`, `test/agent-run-api.test.mjs`, `test/agent-run-service.test.mjs`, `test/sheet-theme-frame.test.mjs` | `/api/dev/*` の HTTP 統合テスト、`verify`/`repair`/`review`/`ciStatus`/`probeAcp`/`testMcpServer`/`sessionContext` の自動テスト、実 ACP エージェント・実 GitHub PR コメント |
 | 11 | [Host Protocol](#11-host-protocol) | v1 探索契約・Adapter ごとに差あり (`v1 discovery contract; adapters vary`) | `GET /api/host` | `server.mjs`, `server/host/protocol.mjs`, `server/host/adapters.mjs` | `test/host-protocol.test.mjs`, `test/auth-server.integration.test.mjs`, `test/mission-control.test.mjs` | 実 macOS / 実 Windows+WSL ホスト、`processes` / `services` / `ports`（`server.mjs` 上は `not_implemented`）。`browser` はオプトイン・Chromium・bubblewrap が揃ったときのみ `available` |
-| 12 | [Automation / Integrations](#12-automation--integrations) | 実験的 (`Experimental`) | `/api/control/*`, `/api/automation/*`, `/api/projects/:id/context*`, `/api/user-automation*`, `/api/integrations/*`, `/api/cli`, `/api/advanced/browser*`, `/api/advanced/sandbox`, `/api/advanced/grants*` | `server.mjs`, `server/control-plane.mjs`, `server/automation-api.mjs`, `server/context-references.mjs`, `server/user-automation.mjs`, `server/integrations.mjs`, `server/cli-launch.mjs`, `server/advanced-api.mjs`, `server/browser-tool.mjs` | `test/control-plane-v3.test.mjs`, `test/remote-auth-boundary.test.mjs`, `test/remote-automation-security.test.mjs`, `test/automation-api-v3.test.mjs`, `test/context-references-v3.test.mjs`, `test/user-automation.test.mjs`, `test/integration-launch-210.test.mjs`, `test/integration-launch-contracts.test.mjs`, `test/integrations-security.test.mjs`, `test/auth-server.integration.test.mjs` ほか | `POST /api/control/events/github` を含む `/api/control/*`・`/api/projects/:id/context*`・`/api/user-automation*` の HTTP 統合テスト、実 Chromebook/Crostini 上での Antigravity 起動（#210）、実 GitHub Webhook・マルチホスト環境 |
+| 12 | [Automation / Integrations](#12-automation--integrations) | 実験的 (`Experimental`) | `/api/control/*`, `/api/automation/*`, `/api/projects/:id/context*`, `/api/user-automation*`, `/api/integrations/*`, `/api/cli`, `/api/advanced/sandbox`, `/api/advanced/grants*` | `server.mjs`, `server/control-plane.mjs`, `server/automation-api.mjs`, `server/context-references.mjs`, `server/user-automation.mjs`, `server/integrations.mjs`, `server/cli-launch.mjs`, `server/advanced-api.mjs`, `server/browser-tool.mjs` | `test/control-plane-v3.test.mjs`, `test/remote-auth-boundary.test.mjs`, `test/remote-automation-security.test.mjs`, `test/automation-api-v3.test.mjs`, `test/context-references-v3.test.mjs`, `test/user-automation.test.mjs`, `test/integration-launch-210.test.mjs`, `test/integration-launch-contracts.test.mjs`, `test/integrations-security.test.mjs`, `test/auth-server.integration.test.mjs` ほか | `POST /api/control/events/github` を含む `/api/control/*`・`/api/projects/:id/context*`・`/api/user-automation*` の HTTP 統合テスト、実 Chromebook/Crostini 上での Antigravity 起動（#210）、実 GitHub Webhook・マルチホスト環境 |
 | 13 | [Web / PWA](#13-web--pwa) | 実装済み (`Shipped`) | 静的/公開パス（`/manifest.webmanifest`, `/sw.js`, `/icon-*.png`, `/apple-touch-icon.png`, `/login.html`, `/login.js`）, `GET /api/health` | `server.mjs`, `index.html`, `public/manifest.webmanifest`, `public/sw.js`, `public/login.html`, `src/main.ts`, `src/app-shell.ts`, `src/home.ts` | `test/pwa-backend.integration.test.mjs`, `test/pwa-public-assets.test.mjs`, `test/index-html-pwa-meta.test.mjs`, `test/service-worker-cache-lifecycle.test.mjs`, `test/security-headers.test.mjs`, `test/login-assets-no-build.test.mjs`, `e2e/codex-layout.test.mjs`, `e2e/unified-workspace-tabs.test.mjs` ほか | 実 iPhone Safari PWA インストール、iOS ソフトウェアキーボード・safe-area、実端末オフライン復帰（[RELEASE_SMOKE.md](../RELEASE_SMOKE.md)） |
 | 14 | [iOS Client](#14-ios-client) | 実験的・実機検証が必要 (`Experimental; device validation required`) | `/api/mobile-login/*`, `/api/opencode/*`, `/api/agent-runs/*`, `/api/health`, `/api/projects*`（files / preview / file）, `/api/terminal/sessions*`（socket-ticket / WebSocket / input）（ネイティブ SwiftUI クライアントが JSON API を直接利用。WebView なし） | `ios/DevMoter/*.swift`, `ios/project.yml`, `.github/workflows/ios-altstore.yml` | `test/mobile-login.test.mjs`（サーバー側ペアリング）。iOS 側は `.github/workflows/ios-altstore.yml` の macOS IPA ビルドのみ | iPhone 実機での署名・インストール、QR ペアリング、Keychain Cookie、ローカル通知/バックグラウンド更新、Liquid Glass（iOS 26） |
-| 15 | [リモートブラウザ / Remote browser](#15-リモートブラウザ--remote-browser) | 実験的・オプトイン・プレビューのオリジン限定 (`Experimental; opt-in, preview origin only`) | `/api/browser`, `/api/browser/sessions*`, `/api/browser/agent-tokens*`, `/api/browser/agent*`, WebSocket `/api/browser/sessions/:id/socket` | `server/browser-session.mjs`, `server/browser-cdp.mjs`, `server/browser-api.mjs`, `server/browser-websocket.mjs`, `server/browser-agent.mjs`, `cli/browser-mcp.mjs`, `src/remote-browser.ts` | `test/browser-session.test.mjs`, `test/browser-cdp.test.mjs`, `test/browser-api.integration.test.mjs`, `test/browser-websocket.test.mjs`, `test/browser-mcp.test.mjs`, `test/remote-browser-ui.test.mjs`, `test/browser-host-capability.test.mjs`, `test/browser-session.chromium.test.mjs` | CI では実 Chromium テストが skip、ARM64・Debian Chromium・実 Codex / OpenCode からの MCP 起動・実機スマホ未検証 |
+| 15 | [リモートブラウザ / Remote browser](#15-リモートブラウザ--remote-browser) | **移管済み・提供なし** (`Moved to DevMoter-Browser`) | `/api/browser*` は `410 Gone` | `server.mjs` | — | — |
 
 ---
 
@@ -172,21 +172,7 @@
 
 ### 7. Terminal
 
-- **成熟度**: 実験的（`Experimental`）
-- **根拠となる API ルート**:
-  - `server.mjs`, `server/terminal.mjs`, `server/terminal-websocket.mjs`, `server/terminal-session-store.mjs`:
-    - `GET /api/terminal/sessions`, `POST /api/terminal/sessions`
-    - `POST /api/terminal/sessions/:id/claim`
-    - `GET /api/terminal/sessions/:id`, `DELETE /api/terminal/sessions/:id`
-    - `GET /api/terminal/sessions/:id/stream`
-    - `POST /api/terminal/sessions/:id/input`
-    - `POST /api/terminal/sessions/:id/socket-ticket`
-    - WebSocket upgrade: `GET /api/terminal/sessions/:id/socket`
-- **対応するテストファイル**:
-  - `test/terminal-auth.test.mjs`, `test/terminal-persistence.test.mjs`, `test/terminal-sessions-security.test.mjs`, `test/terminal-websocket.integration.test.mjs`, `test/terminal-gate-flow.test.mjs`, `test/terminal-trusted-device-ui.test.mjs`, `test/tool-center-terminal.test.mjs`, `test/auth-server.integration.test.mjs`, `test/pairing-flow.integration.test.mjs`, `test/navigation-websocket-guard.test.mjs`
-- **未検証範囲**:
-  - 多くのテストは `fakePty` や偽 `tmux` ランナーを使用し、環境によっては実 `tmux` テストが skip されます（[docs/TERMINAL_SESSIONS.md](./TERMINAL_SESSIONS.md)）。
-  - `systemd` ユーザーサービス再起動時の `tmux` 生存（現行 `KillMode=control-group` 制約）、macOS / Windows / WSL での動作、実モバイルブラウザのソフトウェアキーボード操作性は未検証です。
+このリポジトリでは提供していません。[DevMoter-Terminal](https://github.com/devmoter-project/DevMoter-Terminal) に移管済みです。iOS クライアントには端末画面が残っていますが、サーバーに対応するルートがないため動作しません。
 
 ### 8. API Chat / Routing
 
@@ -260,7 +246,7 @@
   - `test/mission-control.test.mjs`
 - **未検証範囲**:
   - Linux 以外の OS アダプタ（`MacOSHost` は全機能 `macos_adapter_not_implemented`、`WindowsWSLHost` は WSL 外で `wsl_engine_not_connected`、WSL 内では `terminal` の既定が `wsl_terminal_not_implemented`）は CI の Linux 環境上で実機検証されていません。
-  - `server.mjs` の `hostRuntime` 登録では `processes`・`services`・`ports` の 3 機能群が `unavailable`（`not_implemented`）として返ります。`browser` は起動時に `remoteBrowserHostCapability`（`server/browser-session.mjs`）で判定し、`DEVMOTER_BROWSER_AUTOMATION=1`・Chromium/Chrome・bubblewrap が揃えば `available`、そうでなければ `browser_automation_disabled` / `browser_binary_not_found` / `sandbox_disabled` / `sandbox_unavailable` を返します（`test/browser-host-capability.test.mjs`、[docs/HOST_PROTOCOL.md](./HOST_PROTOCOL.md)）。判定はサーバー起動時の 1 回だけです。
+  - `server.mjs` の `hostRuntime` 登録では `processes`・`services`・`ports` の 3 機能群が `unavailable`（`not_implemented`）として返ります。`browser` も常に `unavailable`（`moved_to_standalone_browser_product`）です。
 
 ### 12. Automation / Integrations
 
@@ -283,7 +269,7 @@
     - `GET /api/user-automation`, `PUT /api/user-automation`, `GET /api/user-automation/slash`, `POST /api/user-automation/slash/resolve`, `GET /api/user-automation/recipes`, `POST /api/user-automation/recipes/:id/run`, `GET /api/user-automation/runs/:id`, `POST /api/user-automation/runs/:id/cancel`
   - ローカル連携・CLI・ブラウザサンドボックス（`server.mjs`, `server/integrations.mjs`, `server/cli-launch.mjs`, `server/advanced-api.mjs`, `server/browser-tool.mjs`）:
     - `POST /api/integrations/status`, `POST /api/integrations/(antigravity|claude|qwen)/launch`, `POST /api/integrations/antigravity/remote/(start|stop)`, `GET /api/cli`
-    - `GET /api/advanced/sandbox`, `GET /api/advanced/browser`, `POST /api/advanced/browser/(start|inspect|stop)`, `GET /api/advanced/grants`, `POST /api/advanced/grants`, `DELETE /api/advanced/grants/:id`
+    - `GET /api/advanced/sandbox`, `GET /api/advanced/grants`, `POST /api/advanced/grants`, `DELETE /api/advanced/grants/:id`
 - **対応するテストファイル**:
   - `test/control-plane-v3.test.mjs`, `test/remote-auth-boundary.test.mjs`, `test/remote-automation-security.test.mjs`, `test/automation-api-v3.test.mjs`, `test/automation-client-v3.test.mjs`, `test/automation-routing-v3.test.mjs`, `test/automation-ui-regression.test.mjs`, `test/context-references-v3.test.mjs`, `test/context-attachments-v3.test.mjs`, `test/user-automation.test.mjs`
   - `test/integration-launch-210.test.mjs`, `test/integration-launch-contracts.test.mjs`, `test/integrations-security.test.mjs`, `test/integrations-ui.test.mjs`, `test/cli-launch.test.mjs`, `test/browser-tool.test.mjs`, `test/auth-server.integration.test.mjs`, `test/codex-not-installed.test.mjs`
@@ -325,30 +311,13 @@
 
 ### 15. リモートブラウザ / Remote browser
 
-- **成熟度**: 実験的・オプトイン・プレビューのオリジン限定（`Experimental; opt-in, preview origin only`）。一般 Web 閲覧モードは未実装です。詳細と運用手順は [docs/REMOTE_BROWSER.md](./REMOTE_BROWSER.md)。
-- **根拠となる API ルート**:
-  - `server.mjs`, `server/browser-api.mjs`, `server/browser-session.mjs`, `server/browser-cdp.mjs`:
-    - `GET /api/browser`, `POST /api/browser/sessions`, `GET/DELETE /api/browser/sessions/:id`, `POST /api/browser/sessions/:id/(actions|driver|ticket)`, `GET /api/browser/sessions/:id/screenshot`
-    - `GET/POST /api/browser/agent-tokens`, `DELETE /api/browser/agent-tokens/:id`
-  - `server/browser-websocket.mjs`: WebSocket `/api/browser/sessions/:id/socket`（`devmoter-browser.v1`、20 秒・1 回限りのチケット）
-  - `server/browser-agent.mjs`, `cli/browser-mcp.mjs`, `cli/devmoter.mjs`: ホストローカル限定の `GET /api/browser/agent`, `POST /api/browser/agent/(open|driver|actions|close)`、`devmoter browser-mcp`
-  - `server/agent-run-service.mjs`, `server/agent-run-api.mjs`: Agent Run の `context.browser`（`read` / `act`）による Codex への MCP 注入
-  - UI: `src/remote-browser.ts`, `src/remote-browser.css`, `src/unified-workspace-nav.ts`（☰ → ブラウザ）
-- **対応するテストファイル**:
-  - `test/browser-session.test.mjs`, `test/browser-cdp.test.mjs`, `test/browser-api.integration.test.mjs`, `test/browser-websocket.test.mjs`, `test/browser-mcp.test.mjs`, `test/remote-browser-ui.test.mjs`, `test/browser-host-capability.test.mjs`, `test/browser-tool.test.mjs`, `test/listener-identity.test.mjs`
-  - 実サンドボックス: `test/browser-sandbox.real.test.mjs`（bubblewrap が使えない環境では skip。プロジェクト非マウント・プレビュー以外への TCP / DNS / UDP 遮断を実コマンドで確認）
-  - 実 Chromium: `test/browser-session.chromium.test.mjs`（Chromium が無い・サンドボックスで起動できない環境では skip。`DEVMOTER_TEST_CHROMIUM_REQUIRED=1 DEVMOTER_TEST_SANDBOX=required` で必須化）
-- **未検証範囲**:
-  - CI のランナーでは実 Chromium テストが skip されます。実 Chromium での合格確認は x86_64 + Chrome for Testing + bubblewrap のみです。
-  - ARM64 ホスト、Debian の `chromium` パッケージは未検証です。
-  - 実際の Codex / OpenCode からの `devmoter browser-mcp` 起動は未検証です（MCP は偽 API に対する JSON-RPC テストのみ）。OpenCode への自動注入はありません。
-  - 実 iPhone / Android / iOS クライアントでのソフトウェアキーボード・IME・ジェスチャ・バックグラウンド復帰は未検証です。
+このリポジトリでは提供していません。[DevMoter-Browser](https://github.com/devmoter-project/DevMoter-Browser) に移管済みで、`/api/browser*` は `410 Gone` を返します。経緯は [fast-split-20261220.md](./fast-split-20261220.md)。
 
 ---
 
-## README.zh-CN.md（v2 表・16 行）との対応
+## README.zh-CN.md（v2 表）との対応
 
-[README.zh-CN.md](../README.zh-CN.md) の「功能状态」表は v2 構成の 16 行を残しているため、全言語版の整合対象として以下に根拠を対応づけます。
+[README.zh-CN.md](../README.zh-CN.md) の「功能状态」表は v2 構成を残しているため、全言語版の整合対象として以下に根拠を対応づけます。
 
 | README.zh-CN.md 行 | 状態 | 根拠となる API ルート | 対応するテストファイル | 備考・未検証範囲 |
 | --- | --- | --- | --- | --- |
@@ -361,8 +330,6 @@
 | Project context / local index | 🧪 Experimental | `/api/projects/:id/index/*`, `/api/projects/:id/map`, `/api/projects/:id/context`, `/api/projects/:id/context/resolve`, `/api/knowledge/notes*` | `test/project-index.test.mjs`, `test/tools-ai-server.integration.test.mjs`, `test/context-references-v3.test.mjs`, `test/context-attachments-v3.test.mjs`, `test/knowledge-store.test.mjs` | 非 Linux や大規模リポジトリでのインデックス性能は実機未検証 |
 | Knowledge notes (Home → ナレッジ) | 🧪 Experimental | `/api/knowledge/notes*`（UI: `src/knowledge.ts`、一覧・作成・編集・削除確認・ピン留め・タイトル検索・プロジェクト絞り込み・複製・Markdown 書き出し/取り込み） | `test/knowledge-ui.test.mjs`, `test/knowledge-store.test.mjs`, `test/auth-server.integration.test.mjs` | 実機ブラウザでのファイル保存・取り込みは未検証（jsdom テストのみ） |
 | Prompt templates | 🧪 Experimental | `/api/prompt-templates*`（保存・編集・削除・プロジェクト別整理・バックアップ/復元）。変数の展開・プレビュー・入力欄への挿入はブラウザ側のみで行い、自動送信はしない | `test/prompt-template-store.test.mjs`, `test/prompt-template-core.test.mjs`, `test/auth-server.integration.test.mjs` | UI は実機ブラウザで未検証 |
-| Persistent terminal | 🧪 Experimental | `/api/terminal/sessions*`, WebSocket `/api/terminal/sessions/:id/socket` | `test/terminal-persistence.test.mjs`, `test/terminal-websocket.integration.test.mjs`, `test/terminal-sessions-security.test.mjs` ほか | #7 Terminal 参照 |
-| Remote browser | 🧪 Experimental | `/api/browser*`, WebSocket `/api/browser/sessions/:id/socket` | `test/browser-session.test.mjs`, `test/browser-api.integration.test.mjs`, `test/browser-mcp.test.mjs` ほか | #15 リモートブラウザ参照 |
 | API Chat / model routing | 🧪 Experimental | `/api/llm/*`, `/api/advanced/models*`, `/api/advanced/providers` | `test/multi-api*.test.mjs`, `test/model-routing.test.mjs`, `test/advanced-features.test.mjs` ほか | #8 API Chat / Routing 参照 |
 | Automation / control plane | 🧪 Experimental | `/api/control/*`, `/api/automation/*`, `/api/user-automation*` | `test/control-plane-v3.test.mjs`, `test/automation-api-v3.test.mjs`, `test/user-automation.test.mjs` ほか | #12 Automation / Integrations 参照 |
 | Antigravity / Claude 集成 | 🧪 Experimental | `/api/integrations/status`, `/api/integrations/(antigravity\|claude)/launch`, `/api/integrations/antigravity/remote/(start\|stop)` | `test/integration-launch-210.test.mjs`, `test/integration-launch-contracts.test.mjs`, `test/integrations-security.test.mjs`, `test/auth-server.integration.test.mjs` | Chromebook/Crostini 実機起動（#210）未検証 |

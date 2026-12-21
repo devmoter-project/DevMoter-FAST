@@ -417,7 +417,7 @@ test("A-4/A-2: Home and Tools are ☰ destinations; every destination closes wha
     const doc = window.document;
     const menu = doc.getElementById("dmTaskFirstMenu");
     const items = [...menu.querySelectorAll("button")];
-    assert.deepEqual(items.slice(0, 6).map(item => item.textContent.trim()), ["Home", "Tasks", "Chat", "Review", "Tools", "Browser"]);
+    assert.deepEqual(items.slice(0, 5).map(item => item.textContent.trim()), ["Home", "Tasks", "Chat", "Review", "Tools"]);
     for (const item of [...items, menu.querySelector(".dm-task-first-menu-row")]) {
       const icon = item.querySelector("svg");
       assert.ok(icon, `${item.textContent.trim()} has an inline line icon`);

@@ -32,7 +32,7 @@ done
 ## 2. Clone and start
 
 ```bash
-git clone https://github.com/syr4wpywkk-collab/DevMoter-FAST.git
+git clone https://github.com/devmoter-project/DevMoter-FAST.git
 cd DevMoter-FAST
 npm ci
 bash scripts/start-pocket.sh

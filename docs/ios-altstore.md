@@ -4,7 +4,7 @@ The iOS client requires iOS 17 or later and connects to an existing DevMoter ser
 
 ## Download
 
-The latest unsigned IPA built from `main` is always at [DevMoter.ipa](https://github.com/syr4wpywkk-collab/DevMoter-FAST/releases/download/ios-latest/DevMoter.ipa) (rolling `ios-latest` release, with `DevMoter.ipa.sha256`). Sign and install it with your own sideloading tool.
+The latest unsigned IPA built from `main` is always at [DevMoter.ipa](https://github.com/devmoter-project/DevMoter-FAST/releases/download/ios-latest/DevMoter.ipa) (rolling `ios-latest` release, with `DevMoter.ipa.sha256`). Sign and install it with your own sideloading tool.
 
 The app posts local notifications when a session reply finishes or an agent run completes, fails, or needs approval, with matching haptics. It checks while open and through iOS background app refresh (timing is chosen by iOS; there is no push server). Built with the iOS 26 SDK, controls use Liquid Glass; iOS 17-25 fall back to standard materials.
 

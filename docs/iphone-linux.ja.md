@@ -4,7 +4,7 @@ Mac・Windowsは不要です。GitHub Actionsで作ったIPAを、Linux版 **ilo
 
 ## 1. IPAをLinuxにダウンロードする
 
-1. GitHubの [iOS IPA for AltStore](https://github.com/syr4wpywkk-collab/DevMoter-FAST/actions/workflows/ios-altstore.yml) を開きます。
+1. GitHubの [iOS IPA for AltStore](https://github.com/devmoter-project/DevMoter-FAST/actions/workflows/ios-altstore.yml) を開きます。
 2. 緑のチェックが付いた実行を開きます。実行に使ったブランチとコミットを確認してください。
 3. 下の **Artifacts → DevMoter-AltStore** をダウンロードします。GitHubへのログインが必要です。
 4. ZIPを展開すると `DevMoter-AltStore.ipa` が出てきます。

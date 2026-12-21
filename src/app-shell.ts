@@ -331,9 +331,6 @@ export function mountUnifiedFeatureShell(options: ShellOptions) {
         openTasks: () => run(() => launchApp("sessions")),
         openReview: () => run(() => launchApp("review")),
         openTools: openSidebar,
-        openBrowser: () => run(() => {
-          void import("./remote-browser").then(module => { module.openRemoteBrowser(); }).catch(() => notify(t("shell.featureUnavailable")));
-        }),
         resolveProjectName
       }))
       .catch(error => {
