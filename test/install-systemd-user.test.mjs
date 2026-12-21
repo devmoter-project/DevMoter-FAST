@@ -132,3 +132,10 @@ test("symlinked systemd directory and unexpected arguments are rejected", async 
   assert.notEqual(result.status, 0);
   assert.equal(await auditLog(f.log), "");
 });
+
+test("the service restarts after any exit and starts with the user session", async () => {
+  const unit = await readFile(templatePath, "utf8");
+  assert.match(unit, /^Restart=always$/m);
+  assert.match(unit, /^RestartSec=[1-9][0-9]*$/m);
+  assert.match(unit, /^WantedBy=default\.target$/m);
+});
