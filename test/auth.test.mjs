@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   ALLOW_INSECURE_HTTP_ENV,
   assertAuthPassword,
+  assertAuthUsername,
   assertSafeHttpBind,
   credentialsMatch,
   evaluateHttpBindSafety,
@@ -18,6 +19,14 @@ import {
   createStreamingTextRedactor,
   redactSecretsInText
 } from "../server/secret-redaction.mjs";
+
+test("DevMoter auth username fails closed when empty or over the credential cap", () => {
+  assert.throws(() => assertAuthUsername(""), /must not be empty/);
+  assert.throws(() => assertAuthUsername("u".repeat(1025)), /at most 1024 bytes/);
+  assert.equal(assertAuthUsername("owner"), "owner");
+  // 上限ちょうど (1024 バイト) は受理する
+  assert.equal(assertAuthUsername("u".repeat(1024)), "u".repeat(1024));
+});
 
 test("DevMoter auth password fails closed when weak or missing", () => {
   assert.throws(() => assertAuthPassword(""), /at least 16 characters/);

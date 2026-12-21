@@ -69,6 +69,7 @@ import {
 import { createProjectRegistry } from "./server/project-registry.mjs";
 import {
   assertAuthPassword,
+  assertAuthUsername,
   assertSafeHttpBind,
   isLoopbackAddress,
   isLoopbackHost,
@@ -159,7 +160,7 @@ const openCode = createOpenCodeClient({
   }
 });
 const fetchOpenCodeJson = openCode.fetchJson;
-const DEVMOTER_AUTH_USERNAME = process.env.DEVMOTER_AUTH_USERNAME || "devmoter";
+const DEVMOTER_AUTH_USERNAME = assertAuthUsername(process.env.DEVMOTER_AUTH_USERNAME || "devmoter");
 const DEVMOTER_AUTH_PASSWORD = assertAuthPassword(process.env.DEVMOTER_AUTH_PASSWORD || "");
 const DEVMOTER_PUBLIC_ORIGIN = process.env.DEVMOTER_PUBLIC_ORIGIN || "";
 const DEVMOTER_TRUSTED_PROXIES = parseTrustedProxies(process.env.DEVMOTER_TRUST_PROXY);
