@@ -409,7 +409,12 @@ body.dm-task-first-enabled .cx-app .cx-sidebar {
   background: var(--dw-chat-surface);
   color: var(--dw-chat-text);
   border-right: 1px solid var(--dw-chat-line);
-  box-shadow: 18px 0 48px rgba(0,0,0,.3);
+}
+/* The drop shadow belongs to the narrow-screen drawer only; on desktop the sidebar is a docked column. */
+@media (max-width: 1099px) {
+  body.dm-task-first-enabled .cx-app .cx-sidebar {
+    box-shadow: 18px 0 48px rgba(0,0,0,.3);
+  }
 }
 body.dm-task-first-enabled .cx-app .cx-sidebar-head {
   border-bottom: 1px solid var(--dw-chat-line);

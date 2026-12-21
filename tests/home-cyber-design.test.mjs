@@ -31,19 +31,18 @@ test("Home keeps a real two-column launcher and uses the canonical app registry"
     onPreviewApp: (id, message) => previews.push({ id, message })
   });
   assert.match(root.textContent, /Workspace/);
-  assert.equal(root.querySelectorAll("[data-home-app]").length, 13);
-  assert.equal(root.querySelector("[data-home-app-count]").textContent, "13 apps");
-  assert.equal(root.querySelector("[data-home-app-grid]").children.length, 13);
+  assert.equal(root.querySelectorAll("[data-home-app]").length, 9);
+  assert.equal(root.querySelector("[data-home-app-count]").textContent, "9 apps");
+  assert.equal(root.querySelector("[data-home-app-grid]").children.length, 9);
   assert.equal(root.querySelector('[data-home-app="chat"]').getAttribute("type"), "button");
   assert.equal(root.querySelector("[data-home-health]").dataset.state, "checking", "never assume online");
   assert.doesNotMatch(root.textContent, /98\.4k|Swarm 8\/8|24ms|FastAPI Streamer|CodeGeeX/);
-  root.querySelector('[data-home-app="agents"]').click();
-  root.querySelector('[data-home-app="knowledge"]').click();
-  root.querySelector('[data-home-app="browser"]').click();
-  assert.deepEqual(launched, ["agents", "knowledge"]);
-  assert.equal(previews.length, 1);
-  assert.equal(previews[0].id, "browser");
-  assert.match(root.querySelector("[data-home-recent]").textContent, /Agents/);
+  root.querySelector('[data-home-app="sessions"]').click();
+  root.querySelector('[data-home-app="prompts"]').click();
+  root.querySelector('[data-home-app="automation"]').click();
+  assert.deepEqual(launched, ["sessions", "prompts", "automation"]);
+  assert.equal(previews.length, 0, "every remaining Home app is available; none is a preview");
+  assert.match(root.querySelector("[data-home-recent]").textContent, /Sessions/);
   dom.window.close();
 });
 
@@ -68,7 +67,7 @@ test("search, Ctrl+K and Escape filter existing real app launchers", async () =>
   assert.deepEqual(launched, ["prompts"]);
   dom.window.document.dispatchEvent(new dom.window.KeyboardEvent("keydown", { bubbles: true, key: "Escape" }));
   assert.equal(toggle.getAttribute("aria-expanded"), "false");
-  assert.equal(root.querySelectorAll("[data-home-app]:not(.hidden)").length, 13);
+  assert.equal(root.querySelectorAll("[data-home-app]:not(.hidden)").length, 9);
   dom.window.close();
 });
 
@@ -82,18 +81,18 @@ test("recent application cards use validated local app IDs and persist safely", 
   // No recents yet: the section is absent, with no empty-state copy.
   assert.equal(root.querySelector("[data-home-recent-section]").hidden, true);
   assert.equal(root.querySelector("[data-home-recent]").textContent, "");
-  root.querySelector('[data-home-app="git"]').click();
+  root.querySelector('[data-home-app="review"]').click();
   root.querySelector('[data-home-app="chat"]').click();
   mountHomeSurface(root, options);
   assert.equal(root.querySelectorAll("[data-home-recent]").length, 1);
-  assert.deepEqual([...root.querySelectorAll(".dm-home-recent-card")].map(node => node.dataset.homeRecentApp), ["chat", "git"]);
+  assert.deepEqual([...root.querySelectorAll(".dm-home-recent-card")].map(node => node.dataset.homeRecentApp), ["chat", "review"]);
   assert.equal(root.querySelector("[data-home-recent-section]").hidden, false);
-  root.querySelector('[data-home-recent-app="git"]').click();
-  assert.deepEqual(launched, ["git", "chat", "git"]);
+  root.querySelector('[data-home-recent-app="review"]').click();
+  assert.deepEqual(launched, ["review", "chat", "review"]);
   // Simulate tampered storage; bogus actions and markup must not be injected.
   dom.window.localStorage.setItem("devmoter-home-recent-apps-v1", JSON.stringify([
     { id: "<img src=x onerror=alert(1)>", openedAt: Date.now() },
-    { id: "browser", openedAt: Date.now() },
+    { id: "not-an-app", openedAt: Date.now() },
     { id: "chat", openedAt: Date.now() }
   ]));
   mountHomeSurface(root, options);
