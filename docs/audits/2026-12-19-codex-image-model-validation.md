@@ -1,7 +1,7 @@
 # Codex 画像対応モデルの事前検証（Issue #984 / I03）
 
 - **日付**: 2026-12-19
-- **対象**: `src/codex-reasoning.mjs`, `src/codex-reasoning.d.mts`, `src/codex.ts`, `test/codex-model-catalog.test.mjs`
+- **対象**: `src/codex-reasoning.mjs`, `src/codex-reasoning.d.mts`, `src/codex.ts`, `tests/codex-model-catalog.test.mjs`
 - **親Issue**: #77
 
 ## 変更内容
@@ -15,8 +15,8 @@
 
 ## 検証結果
 
-- `node --test test/codex-model-catalog.test.mjs`: pass（新規回帰テストを含む全5件）
-- `node --test test/codex-reasoning-contract.test.mjs`: pass
+- `node --test tests/codex-model-catalog.test.mjs`: pass（新規回帰テストを含む全5件）
+- `node --test tests/codex-reasoning-contract.test.mjs`: pass
 
 ## 残課題・制約
 

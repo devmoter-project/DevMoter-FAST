@@ -10,7 +10,7 @@ configuration.
 npm ci
 npm run typecheck
 npm run lint
-npm run build          # also needed by test/pwa-public-assets.test.mjs
+npm run build          # also needed by tests/pwa-public-assets.test.mjs
 npm test
 npm run security:audit
 npm audit --audit-level=high

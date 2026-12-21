@@ -2,7 +2,7 @@
 
 Phase 0 inventory and removal gate for migrating duplicated Family features out of DevMoter-FAST into their canonical owning products.
 
-Machine-readable source of truth: [`server/family-migration-inventory.mjs`](../server/family-migration-inventory.mjs) (verified by [`test/family-migration-inventory.test.mjs`](../test/family-migration-inventory.test.mjs)).
+Machine-readable source of truth: [`server/family-migration-inventory.mjs`](../server/family-migration-inventory.mjs) (verified by [`tests/family-migration-inventory.test.mjs`](../tests/family-migration-inventory.test.mjs)).
 
 ## Rules
 

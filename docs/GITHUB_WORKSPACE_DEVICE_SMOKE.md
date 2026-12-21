@@ -56,7 +56,7 @@ must have a real `.git` directory; external gitdir pointers/worktrees cannot be
 adopted automatically. The repository picker API does not expose raw
 `remote.origin.url` values, which can contain credentials.
 
-These automated checks (`test/github-managed-path.test.mjs`) complement, but
+These automated checks (`tests/github-managed-path.test.mjs`) complement, but
 **do not replace**, GH-01…GH-10 real Chromebook and iPhone validation.
 
 ## Closure rule

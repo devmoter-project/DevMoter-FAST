@@ -9,10 +9,10 @@
 // every "write" entry is rejected for session-scoped routes.
 //
 // Inventory sources (keep in sync — the drift-guard test in
-// test/proxy-route-policy-588.integration.test.mjs scans the client):
+// tests/proxy-route-policy-588.integration.test.mjs scans the client):
 //   - src/opencode.ts api() call sites (the browser client's proxy traffic)
 //   - src/session-control.ts oc() call sites (a subset of the same routes)
-//   - proxy integration tests (test/opencode-proxy-ssrf.test.mjs expects the
+//   - proxy integration tests (tests/opencode-proxy-ssrf.test.mjs expects the
 //     API root and the session reads below to keep forwarding)
 // Adapter-owned session subroutes (prompt, prompt_async, message, interrupt,
 // abort, context, permission(s), question, form — see isAdapterOwnedRoute in

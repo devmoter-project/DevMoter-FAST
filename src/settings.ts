@@ -21,7 +21,7 @@ const DENSITY_KEY = "devmoter-settings-density";
 
 // One line-icon set shared with Home and the ☰ menu. Exact copies of
 // APP_REGISTRY / SYSTEM_ICONS in app-registry.ts: this module is loaded
-// standalone by tests, so it cannot import them (test/line-icons.test.mjs).
+// standalone by tests, so it cannot import them (tests/line-icons.test.mjs).
 const ICONS: Record<string, string> = {
   "agents": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>',
   "automation": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',

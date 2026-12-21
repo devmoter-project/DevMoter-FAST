@@ -31,11 +31,11 @@ Toolsを開き、対象Projectと設定済みAPI Chat provider / modelを選ぶ�
 | `server/git-workspace.mjs` | 固定Git処理を15秒でboundし、fsmonitor / textconvの実行を抑止。差分取得失敗を空の成功結果へ変換しない |
 | `src/tools-ai.ts` | raw run状態と安全なMarkdown描画、code定義の5結果card・error/notice、復帰・応答競合対策 |
 | `src/app-shell.ts`, `src/app-shell.css` | AIの既定表示、手動20導線、スクロール外のStop、focus trap、局所的なresponsive調整 |
-| `test/tools-ai-catalog.test.mjs`, `test/tools-ai-planner.test.mjs` | schemaとplannerの拒否条件、両protocolのStop |
-| `test/tools-ai-runtime.test.mjs` | 実Git/index、projection、run状態、停止・重複・復帰 |
-| `test/tools-ai-server.integration.test.mjs` | 実サーバーの認証、5helper、source/builtAt、秘密除外、path/symlink escape、重複照合 |
-| `test/tools-ai-ui.test.mjs` | Project固定、同じrunへの復帰、設定/手動導線、安全な表示、古い応答・応答喪失 |
-| `test/tools-navigation.test.mjs`, `test/api-chat-overlays.test.mjs`, `test/opencode-overlays.test.mjs` | 手動sectionを開く実際の導線と、新しいshell依存・focus順序を既存回帰検証へ反映 |
+| `tests/tools-ai-catalog.test.mjs`, `tests/tools-ai-planner.test.mjs` | schemaとplannerの拒否条件、両protocolのStop |
+| `tests/tools-ai-runtime.test.mjs` | 実Git/index、projection、run状態、停止・重複・復帰 |
+| `tests/tools-ai-server.integration.test.mjs` | 実サーバーの認証、5helper、source/builtAt、秘密除外、path/symlink escape、重複照合 |
+| `tests/tools-ai-ui.test.mjs` | Project固定、同じrunへの復帰、設定/手動導線、安全な表示、古い応答・応答喪失 |
+| `tests/tools-navigation.test.mjs`, `tests/api-chat-overlays.test.mjs`, `tests/opencode-overlays.test.mjs` | 手動sectionを開く実際の導線と、新しいshell依存・focus順序を既存回帰検証へ反映 |
 | `README.md`, この文書 | 導入方法、契約、検証、限界 |
 
 ## 2. Operation catalog

@@ -21,11 +21,11 @@
 
 - Added `DEVIN_RPC_ALLOWLIST`, `DEVIN_SESSION_SCOPED_RPC`, and `validateDevinRpcRequest(method, params)` to `server/security-helpers.mjs`.
 - Updated `devinRpc` in `server.mjs` to enforce `validateDevinRpcRequest(method, params)` before forwarding to `devin.request`.
-- Added regression tests in `test/security/devin-rpc-session-auth.test.mjs`.
+- Added regression tests in `tests/security/devin-rpc-session-auth.test.mjs`.
 
 ## Verification
 
-- `node --test test/security/devin-rpc-session-auth.test.mjs` — 4/4 passed.
+- `node --test tests/security/devin-rpc-session-auth.test.mjs` — 4/4 passed.
 
 ## Remaining Items
 

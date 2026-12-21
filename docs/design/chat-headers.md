@@ -16,4 +16,4 @@ Rules:
 - Header actions are line-icon SVGs with `aria-label` and `title`; no symbol glyphs (＋, ⚙), which render as empty boxes on some fonts.
 - `#apiNewChatTop` clicks the sidebar `#apiNewChat`, so upload guards, request abort and draft archiving stay on one path.
 
-Verification: `node --test test/chat-header-layout.test.mjs`, then `npm run test:workspace-browser` (390px and desktop).
+Verification: `node --test tests/chat-header-layout.test.mjs`, then `npm run test:workspace-browser` (390px and desktop).

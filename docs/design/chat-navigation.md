@@ -14,4 +14,4 @@ Rules:
 - Opening one menu closes the other (`devmoter:close-global-nav` / `devmoter:close-chat-history`).
 - Transcript, composer, streaming and permissions stay provider-owned; this is presentation and routing only.
 
-Verification: `node --test test/chat-history-trigger.test.mjs test/unified-workspace-nav.test.mjs`, then `npm run test:workspace-browser` for the mobile/desktop smoke.
+Verification: `node --test tests/chat-history-trigger.test.mjs tests/unified-workspace-nav.test.mjs`, then `npm run test:workspace-browser` for the mobile/desktop smoke.

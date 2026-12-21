@@ -37,7 +37,7 @@ the original audit record is recovered.
 Once the original audit record is recovered, reconcile the finding against the
 relevant Devin surfaces and their existing tests:
 
-- `server/devin-bridge.mjs` (`test/devin-bridge.test.mjs`)
+- `server/devin-bridge.mjs` (`tests/devin-bridge.test.mjs`)
 - `server/setup/adapters/devin.mjs`
 - `devin-harness/src/policy/policy.ts` (`devin-harness/test/policy.test.ts`)
 - `devin-harness/src/pool/gatekeeper.ts` (`devin-harness/test/gatekeeper.test.ts`)

@@ -22,9 +22,9 @@ The Codex reasoning effort picker already derives its options dynamically from t
 
 ## Regression Tests
 
-- `test/codex-reasoning-contract.test.mjs`
+- `tests/codex-reasoning-contract.test.mjs`
   - Added test verifying `xhigh` and custom (`max`) efforts appear and survive reconciliation only when advertised by the model, and reset to `"auto"` when omitted.
-  - Command: `node --test test/codex-reasoning-contract.test.mjs` -> 6/6 pass.
+  - Command: `node --test tests/codex-reasoning-contract.test.mjs` -> 6/6 pass.
 
 ## Remaining Limitations
 

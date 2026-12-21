@@ -12,22 +12,22 @@ DevMoterファミリーの独立製品分断に基づき、FAST側に残って�
 - `server/browser-session.mjs`
 - `server/browser-tool.mjs`
 - `server/browser-websocket.mjs`
-- 関連テスト（11件）: `test/browser-*.test.mjs`
+- 関連テスト（11件）: `tests/browser-*.test.mjs`
 
 ### Knowledge（正本: `DevMoter-Knowledge`）
 - `server/knowledge-api.mjs`
 - `server/knowledge-store.mjs`
-- 関連テスト（1件）: `test/knowledge-store.test.mjs`
+- 関連テスト（1件）: `tests/knowledge-store.test.mjs`
 
 ### Vault（正本: `DevMoter-Vault`）
 - `server/secret-vault-api.mjs`
-- 関連テスト（2件）: `test/secret-vault-api.test.mjs`, `test/secret-vault-server.integration.test.mjs`
+- 関連テスト（2件）: `tests/secret-vault-api.test.mjs`, `tests/secret-vault-server.integration.test.mjs`
 
 ### Agent（正本: `DevMoter-Agent`）
 - `server/agent-run-api.mjs`
 - `server/agent-run-registry.mjs`
 - `server/agent-run-service.mjs`
-- 関連テスト（2件）: `test/agent-run-api.test.mjs`, `test/agent-run-service.test.mjs`
+- 関連テスト（2件）: `tests/agent-run-api.test.mjs`, `tests/agent-run-service.test.mjs`
 
 ### Office残存ドキュメント（PR #1153/#1154で本体削除済み）
 - `docs/office.md`

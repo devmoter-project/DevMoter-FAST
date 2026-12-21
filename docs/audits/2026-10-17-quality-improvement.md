@@ -23,7 +23,7 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 
 ## Confirmed findings (prioritized)
 
-1. **P2 documentation correctness:** `ROADMAP.md` called Google/Microsoft sign-in planned while README said available. `server/oidc-auth.mjs`, `server.mjs`, `docs/auth-v2.md`, and `test/oidc-auth.test.mjs` confirm OIDC+PKCE login/link implementation and validation. Fixed roadmap and translated README status; real OAuth credentials/provider deployment remain host-specific.
+1. **P2 documentation correctness:** `ROADMAP.md` called Google/Microsoft sign-in planned while README said available. `server/oidc-auth.mjs`, `server.mjs`, `docs/auth-v2.md`, and `tests/oidc-auth.test.mjs` confirm OIDC+PKCE login/link implementation and validation. Fixed roadmap and translated README status; real OAuth credentials/provider deployment remain host-specific.
 2. **P2 release checklist correctness:** `RELEASE_SMOKE.md` referred to nonexistent `scripts/start-devmoter.sh`. Repository contains `scripts/start-pocket.sh`; corrected the checklist. This is only the launcher script name; checks continue to require `devmoter-fast.service`, with no legacy service instruction.
 3. **P2 release checklist formatting:** Four installer checks had literal `\n` text embedded in one bullet, preventing normal checklist rendering. Split them into four items.
 4. **P2 documentation consistency:** README product track `v2.0.0-alpha` and package version `0.2.0` were unexplained. Clarified in English/Japanese/Chinese that the former is release maturity and the latter is the npm package version.
@@ -70,9 +70,9 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 
 - Finding: overlapping Codex `thread/list` and OpenCode `/session` refreshes were applied in completion order. A slower older response could replace the newer history snapshot after the user had already received a newer refresh.
 - Cause: both `loadThreads()` and `loadSessions()` assigned any successful response without tracking request order.
-- Changes: added `src/latest-request.mjs` and declaration; both history loaders ignore stale generations; added `test/latest-request.test.mjs` (2 tests: guard semantics and wiring-before-assignment).
+- Changes: added `src/latest-request.mjs` and declaration; both history loaders ignore stale generations; added `tests/latest-request.test.mjs` (2 tests: guard semantics and wiring-before-assignment).
 - Before/after: before, response arrival order controlled the displayed list; after, only the latest-started refresh may update it. Failed list requests still do not assign an empty list because assignment follows successful fetch/parse.
-- Validation: initial typecheck caught a missing `.d.mts` declaration; fixed. `npm run typecheck` passed; `node --test test/latest-request.test.mjs` passed 2/2; `git diff --check` passed.
+- Validation: initial typecheck caught a missing `.d.mts` declaration; fixed. `npm run typecheck` passed; `node --test tests/latest-request.test.mjs` passed 2/2; `git diff --check` passed.
 - Review/risk: this protects list snapshots, not asynchronous active-session probes or content loads; errors still follow existing caller behavior. The test asserts shared helper and source integration, not a full dual-refresh DOM race.
 - Next: inspect OpenCode-to-Codex/API/Home navigation behavior and test lifecycle restoration paths. Continue with API timeout/error handling if no navigation defect is found.
 - Commit SHA: `9cf5a4e`.
@@ -83,7 +83,7 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 - Cause: refresh and stream reconnection were sequential without `finally` protection or a surfaced sync error.
 - Changes: added `src/reconnect-after-sync.mjs` (+ declaration), wired Codex/OpenCode resume paths to always reconnect in `finally`, added user-facing sync failure messaging and OpenCode state recovery; added 3 tests.
 - Before/after: before, rejected history refresh could leave the event stream closed indefinitely; after, event reconnection is attempted on both success and failure, while failure is explicit.
-- Validation: `npm run typecheck` pass; `node --test test/reconnect-after-sync.test.mjs` 3/3 pass; `git diff --check` pass.
+- Validation: `npm run typecheck` pass; `node --test tests/reconnect-after-sync.test.mjs` 3/3 pass; `git diff --check` pass.
 - Review/risk: event source reconnect may itself fail and relies on existing bounded retry logic. Sync error behavior is covered via helper tests and wiring assertions, not full browser lifecycle automation.
 - Next: inspect API timeout/error handling and cancellation; add a focused runtime regression where supported.
 - Commit SHA: `21ffc4f`.
@@ -92,7 +92,7 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 
 - Finding: API Chat had no request deadline. A provider/network request that never settled kept the composer disabled with an indefinite waiting state.
 - Cause: request cancellation existed for conversation changes, but no timeout distinguished a hung provider request from deliberate cancellation.
-- Changes: `src/api-chat.ts` now aborts chat requests after 120 seconds, shows a localized timeout error while preserving the submitted prompt/message, and restores send controls. `test/api-chat-conversations.test.mjs` adds a deterministic abort-timeout case.
+- Changes: `src/api-chat.ts` now aborts chat requests after 120 seconds, shows a localized timeout error while preserving the submitted prompt/message, and restores send controls. `tests/api-chat-conversations.test.mjs` adds a deterministic abort-timeout case.
 - Before/after: before, wait could continue indefinitely; after, request is aborted at 120s, error is visible, prompt remains in history, and send is enabled. No automatic retry is performed.
 - Validation: typecheck passed; API Chat conversation tests 5/5 passed; lint checked 288 files; `git diff --check` passed.
 - Review/risk: timeout is fixed at 120s; a legitimate provider operation longer than that is cancelled at transport level. As with any client timeout, server/provider work may have completed even if the response was lost; user must decide whether to retry.
@@ -103,7 +103,7 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 
 - Finding: Codex model catalog and OpenCode provider/model catalog were also overwritten by any response completion, so overlapping refreshes could restore a stale catalog and stale selection metadata.
 - Cause: catalog requests had no generation guard.
-- Changes: reused latest-request guards in `src/codex.ts` and `src/opencode.ts`; extended `test/latest-request.test.mjs` to assert both catalog guards execute before state assignment.
+- Changes: reused latest-request guards in `src/codex.ts` and `src/opencode.ts`; extended `tests/latest-request.test.mjs` to assert both catalog guards execute before state assignment.
 - Before/after: before, old catalog responses could win by arriving last; after, only the latest-started catalog refresh mutates catalog state.
 - Validation: typecheck passed; latest-request tests 2/2 passed; diff check passed.
 - Review/risk: network failure still preserves last known catalog by existing semantics; no pricing is inferred or changed. Runtime race integration uses source wiring assertion plus directly tested helper.
@@ -114,7 +114,7 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 
 - Finding: implementation inspection found OpenCode navigation is owned by the unified global shell and browser history (`src/main.ts`, `src/surface-navigation.mjs`), but automated behavior coverage exercised only Home↔one backend, not the full OpenCode→Codex→API Chat→Home path.
 - Cause: the existing navigation test did not cover all supported surface transitions together.
-- Changes: added a browser-history regression in `test/surface-navigation.test.mjs` checking OpenCode→Codex→API→Home, Back navigation, and query/hash preservation.
+- Changes: added a browser-history regression in `tests/surface-navigation.test.mjs` checking OpenCode→Codex→API→Home, Back navigation, and query/hash preservation.
 - Before/after: before, the transition chain was untested; after, all transitions and reverse navigation are exercised. No runtime defect was observed, so no production code was changed.
 - Validation: surface navigation tests 6/6 passed; diff check passed.
 - Review/risk: fake History API validates controller behavior, not real browser rendering or manual shell click targets.
@@ -125,7 +125,7 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 
 - Finding: refreshing providers during a temporary server/network failure cleared provider and model choices from the UI.
 - Cause: `refresh()` replaced the cached catalog with empty arrays in its error handler; stale provider state had no explicit availability gate.
-- Changes: `src/api-chat.ts` retains the last displayed provider/model selection after refresh failure, marks the catalog unavailable, and blocks chat submission until refresh succeeds. `test/api-chat-conversations.test.mjs` covers outage, preserved selection, disabled send, and successful retry.
+- Changes: `src/api-chat.ts` retains the last displayed provider/model selection after refresh failure, marks the catalog unavailable, and blocks chat submission until refresh succeeds. `tests/api-chat-conversations.test.mjs` covers outage, preserved selection, disabled send, and successful retry.
 - Before/after: before, transient outage erased displayed configuration; after, configuration remains inspectable while sending stays fail-closed until a successful refresh.
 - Validation: typecheck passed; API Chat tests 6/6 passed; lint passed (288 files); diff check passed.
 - Review/risk: a failed refresh still disables sending even where a previously configured backend might remain usable; this is intentional to avoid relying on stale model/provider authorization metadata.
@@ -147,7 +147,7 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 
 - Finding: operation registry unit tests established scope and TTL behavior, but the authenticated HTTP integration test did not prove duplicate operation IDs are rejected before the route executes.
 - Cause: no end-to-end regression case for the server's `claimOperation` boundary.
-- Changes: `test/auth-server.integration.test.mjs` now repeats the same authenticated, same-origin Integration Status operation ID and asserts HTTP 409 with `outcome: unknown`.
+- Changes: `tests/auth-server.integration.test.mjs` now repeats the same authenticated, same-origin Integration Status operation ID and asserts HTTP 409 with `outcome: unknown`.
 - Before/after: before, duplicate suppression was only unit-tested; after, the real local HTTP server/auth/origin/route pipeline is covered.
 - Validation: auth server integration tests 2/2 passed; diff check passed.
 - Review/risk: endpoint is read-only and test-local; this does not establish exactly-once semantics beyond the operation registry TTL/capacity.
@@ -158,7 +158,7 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 
 - Finding: first final full-suite run failed three OpenCode Markdown tests before assertions because their isolated module loader rejected the newly added shared helper imports.
 - Cause: the test harness used a hand-maintained module map and did not register `latest-request.mjs` and `reconnect-after-sync.mjs`.
-- Changes: `test/opencode-markdown.test.mjs` now loads and registers both helper modules.
+- Changes: `tests/opencode-markdown.test.mjs` now loads and registers both helper modules.
 - Before/after: before, three tests failed during harness initialization; after, the focused OpenCode Markdown suite passes 3/3.
 - Validation: focused tests pass; full suite is being rerun after this fix.
 - Review/risk: no production code changed; continue to verify every isolated OpenCode harness in the full suite.
@@ -169,7 +169,7 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 
 - Finding: final suite failed one continuity test because it asserted the old literal `await refresh()` implementation after Cycle 4 had moved sync under `reconnectAfterSync`.
 - Cause: source-shape assertion was coupled to the previous control-flow syntax rather than the required reconnection behavior.
-- Changes: `test/chat-continuity-regression.test.mjs` now asserts the refresh callback is passed through the failure-safe reconnect boundary.
+- Changes: `tests/chat-continuity-regression.test.mjs` now asserts the refresh callback is passed through the failure-safe reconnect boundary.
 - Before/after: before, lifecycle test failed despite helper-level failure/reconnect tests passing; after, continuity suite passes 5/5.
 - Validation: focused continuity tests 5/5 pass; `git diff --check` passes. Full suite needs a final rerun.
 - Review/risk: this remains a source-wiring assertion rather than simulated browser lifecycle; helper separately tests both success and failure paths.
@@ -205,7 +205,7 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 
 - Finding: OpenCode checked its history request generation after fetching sessions, then awaited a separate active-session probe and mutated state without checking again.
 - Cause: stale-response protection covered only the first of two awaited requests in `loadSessions()`.
-- Changes: added a second generation check after the active-session probe; extended `test/latest-request.test.mjs` to verify that guard precedes active-session state processing.
+- Changes: added a second generation check after the active-session probe; extended `tests/latest-request.test.mjs` to verify that guard precedes active-session state processing.
 - Before/after: before, an older active-session response could mutate the state map after a newer history refresh; after, stale refreshes return before that mutation.
 - Validation: focused history/Codex payload tests 5/5 passed; typecheck and diff check passed.
 - Review/risk: source wiring test plus the shared generation helper test; no full asynchronous browser race harness for OpenCode session state.
@@ -319,7 +319,7 @@ Scores are engineering estimates based on code/tests/docs in this checkout, not 
 - Before/after: production build initial `index` JS fell from the prior baseline 778.99 kB minified / 234.90 kB gzip to 570.28 kB / 173.71 kB (−208.71 kB minified, −61.19 kB gzip, about −26.8%/−26.1%). Chat chunks are separate: Codex 95.53 kB, OpenCode 69.72 kB, API Chat 35.30 kB minified. The initial chunk still exceeds Vite's 500 kB warning.
 - Validation: navigation/deep-link/backend mount suites passed 29/29; typecheck and production build passed. The first full suite run reported 611 tests: 609 passed, 1 failed, 1 skipped; the sole failure was the CSS entry-module assertion after adding retry styles. The styles were moved into the existing base stylesheet in follow-up commit `bf1b7ad`, and the focused CSS/navigation rerun passed 9/9. No real browser startup trace or device measurement was available.
 - Review/risk: first visit to a backend now waits for its chunk; failed loads can be retried. Other eager app modules still keep the entry chunk above the warning threshold.
-- Next: run full test/lint/security gates after several additional cycles and inspect remaining initial bundle contributors.
+- Next: run full tests/lint/security gates after several additional cycles and inspect remaining initial bundle contributors.
 - Commit SHA: `f6f9def`.
 
 ### Cycle 28 — Bound health polling so one stall cannot disable future checks

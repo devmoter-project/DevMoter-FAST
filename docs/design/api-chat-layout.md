@@ -13,4 +13,4 @@ composer is one field with its controls in a single foot row.
 While a reply streams, `#apiSend` shows a stop icon labelled `common.stop`;
 it returns to the send icon afterwards.
 
-Verify with `node --test test/api-chat-composer-icons.test.mjs`.
+Verify with `node --test tests/api-chat-composer-icons.test.mjs`.

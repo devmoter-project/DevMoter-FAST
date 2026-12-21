@@ -44,4 +44,4 @@ Zero Pro assets or external services are required.
 
 ## Rollback
 
-Remove `src/mission-control-fx07.mjs`, `src/mission-control-fx07.d.mts`, `test/mission-control-fx07.test.mjs`, and this document. No existing routes, UI bundles, or dependencies are modified.
+Remove `src/mission-control-fx07.mjs`, `src/mission-control-fx07.d.mts`, `tests/mission-control-fx07.test.mjs`, and this document. No existing routes, UI bundles, or dependencies are modified.

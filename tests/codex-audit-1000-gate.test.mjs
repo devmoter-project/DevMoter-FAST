@@ -35,7 +35,7 @@ test("audit doc #1000 tracks all 32 items and P0 gate", () => {
     );
   }
 
-  const testRefs = new Set([...content.matchAll(/`(test\/[^`]+\.test\.mjs)`/g)].map((m) => m[1]));
+  const testRefs = new Set([...content.matchAll(/`(tests\/[^`]+\.test\.mjs)`/g)].map((m) => m[1]));
   assert.ok(testRefs.size > 0, "audit doc should reference existing codex tests");
   for (const relPath of testRefs) {
     assert.ok(
