@@ -195,6 +195,17 @@ function parseAuthorityOrigin(protocol, rawHost) {
   }
 }
 
+export function assertAuthUsername(value) {
+  const username = String(value || "");
+  if (!username) {
+    throw new Error("DEVMOTER_AUTH_USERNAME must not be empty");
+  }
+  if (Buffer.byteLength(username, "utf8") > MAX_CREDENTIAL_BYTES) {
+    throw new Error(`DEVMOTER_AUTH_USERNAME must be at most ${MAX_CREDENTIAL_BYTES} bytes`);
+  }
+  return username;
+}
+
 export function assertAuthPassword(value) {
   const password = String(value || "");
   if (password.length < 16) {
