@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -311,4 +311,27 @@ test("extension permission escalation requires explicit re-approval", async t =>
   assert.equal(state.extension.approved, false);
   assert.equal(state.extension.approvalRequired, true);
   assert.deepEqual(state.extension.approvedPermissions, ["filesystem:read"]);
+});
+
+test("workflow settings changed in parallel are all kept, and the file is replaced in one step", async t => {
+  const root = await mkdtemp(join(tmpdir(), "devmoter-workflow-settings-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const service = createDevWorkflowService({ configDir: root, projectResolver: async () => ({ path: root }) });
+  await Promise.all(Array.from({ length: 6 }, (_, index) => service.saveMcpServer({
+    name: `server-${index}`, scope: "global", transport: "stdio", command: "npx", args: []
+  })));
+  const settings = await service.getSettings();
+  assert.deepEqual(settings.mcp.servers.map(item => item.name).sort(), Array.from({ length: 6 }, (_, index) => `server-${index}`));
+  assert.deepEqual((await readdir(root)).filter(name => name.endsWith(".tmp")), []);
+});
+
+test("damaged workflow settings are reported and not replaced by defaults", async t => {
+  const root = await mkdtemp(join(tmpdir(), "devmoter-workflow-damaged-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const file = join(root, "dev-workflows.json");
+  await writeFile(file, '{"mcp":{"servers":[');
+  const service = createDevWorkflowService({ configDir: root, projectResolver: async () => ({ path: root }) });
+  await assert.rejects(service.getSettings(), /damaged/);
+  await assert.rejects(service.updateSettings({}), /damaged/);
+  assert.equal(await readFile(file, "utf8"), '{"mcp":{"servers":[');
 });

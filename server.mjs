@@ -66,6 +66,7 @@ import {
   readBoundedBody,
   resolveOpenCodeRouteBodyLimit
 } from "./server/relay-request-limits.mjs";
+import { createProjectRegistry } from "./server/project-registry.mjs";
 import {
   assertAuthPassword,
   assertSafeHttpBind,
@@ -761,17 +762,14 @@ async function readJson(req, limit = 1024 * 1024) {
   return JSON.parse(raw.toString("utf8"));
 }
 
-async function readProjectRegistry() {
-  await mkdir(PROJECT_CONFIG_DIR, { recursive: true, mode: 0o700 });
+const projectRegistry = createProjectRegistry({ file: PROJECTS_FILE, seed: seedProjects });
 
-  try {
-    const parsed = JSON.parse(await readFile(PROJECTS_FILE, "utf8"));
-    if (Array.isArray(parsed?.projects)) return parsed.projects;
-  } catch {
-    // Bootstrap the registry below.
-  }
+function readProjectRegistry() {
+  return projectRegistry.read();
+}
 
-  // Seed from the configured workspace; DevMoter's own install dir only when none is set.
+// Seed from the configured workspace; DevMoter's own install dir only when none is set.
+async function seedProjects() {
   const configured = [process.env.CODEX_CWD, process.env.OPENCODE_DIRECTORY].filter(Boolean);
   const candidates = (configured.length ? configured : [process.cwd()])
     .filter(Boolean)
@@ -793,21 +791,7 @@ async function readProjectRegistry() {
       // Skip paths a project could not be registered at.
     }
   }
-
-  await writeProjectRegistry(projects);
   return projects;
-}
-
-async function writeProjectRegistry(projects) {
-  await mkdir(PROJECT_CONFIG_DIR, { recursive: true, mode: 0o700 });
-  // Write then rename, so a concurrent reader never sees a half-written registry.
-  const temporary = `${PROJECTS_FILE}.${process.pid}.${randomUUID()}.tmp`;
-  await writeFile(
-    temporary,
-    JSON.stringify({ version: 1, projects }, null, 2),
-    { mode: 0o600 }
-  );
-  await rename(temporary, PROJECTS_FILE);
 }
 
 async function normalizeExistingProjectPath(input) {
@@ -973,7 +957,6 @@ async function projectsCreateOrAdd(req, res) {
   try {
     const payload = await readJson(req);
     const action = payload?.action === "create" ? "create" : "add";
-    const projects = await readProjectRegistry();
 
     let projectPath;
     if (action === "create") {
@@ -984,23 +967,19 @@ async function projectsCreateOrAdd(req, res) {
       projectPath = await normalizeExistingProjectPath(payload?.path);
     }
 
-    const existing = projects.find(project => resolve(project.path) === projectPath);
-    if (existing) {
-      json(res, 200, { project: existing, existed: true });
-      return;
-    }
-
-    const project = {
-      id: randomUUID(),
-      name: String(payload?.name || basename(projectPath) || projectPath).slice(0, 120),
-      path: projectPath,
-      addedAt: Date.now()
-    };
-
-    projects.unshift(project);
-    await writeProjectRegistry(projects);
-    for (const follow of openCodeEventFollowers) follow(project.path);
-    json(res, 201, { project, existed: false });
+    const { project, existed } = await projectRegistry.update(projects => {
+      const existing = projects.find(item => resolve(item.path) === projectPath);
+      if (existing) return { result: { project: existing, existed: true } };
+      const added = {
+        id: randomUUID(),
+        name: String(payload?.name || basename(projectPath) || projectPath).slice(0, 120),
+        path: projectPath,
+        addedAt: Date.now()
+      };
+      return { projects: [added, ...projects], result: { project: added, existed: false } };
+    });
+    if (!existed) for (const follow of openCodeEventFollowers) follow(project.path);
+    json(res, existed ? 200 : 201, { project, existed });
   } catch (error) {
     json(res, 400, { error: errorMessage(error) });
   }
@@ -1008,13 +987,14 @@ async function projectsCreateOrAdd(req, res) {
 
 async function projectRemove(id, res) {
   try {
-    const projects = await readProjectRegistry();
-    const next = projects.filter(project => project.id !== id);
-    if (next.length === projects.length) {
+    const removed = await projectRegistry.update(projects => {
+      const next = projects.filter(project => project.id !== id);
+      return next.length === projects.length ? { result: false } : { projects: next, result: true };
+    });
+    if (!removed) {
       json(res, 404, { error: "Project not found" });
       return;
     }
-    await writeProjectRegistry(next);
     json(res, 200, { ok: true });
   } catch (error) {
     json(res, 500, { error: errorMessage(error) });

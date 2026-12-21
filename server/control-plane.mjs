@@ -1,6 +1,6 @@
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { randomBytes, randomUUID, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomUUID, createHmac, timingSafeEqual } from "node:crypto";
 import { errorMessage } from "./error-message.mjs";
 
 const HOST_STATUS_TTL_MS = 10_000;
@@ -8,6 +8,9 @@ const HOST_STATUS_TIMEOUT_MS = 2_500;
 const MAX_EVENT_BYTES = 64 * 1024;
 const DEFAULT_MIN_INTERVAL_MS = 5_000;
 const MAX_TRIGGER_CONCURRENCY = 4;
+// Signed webhook deliveries that already started a run; the same one is not run again.
+const WEBHOOK_DELIVERY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_WEBHOOK_DELIVERIES = 2000;
 const MAX_AUTOPILOT_TURNS = 50;
 const MAX_AUTOPILOT_MINUTES = 24 * 60;
 
@@ -284,6 +287,12 @@ export function verifyGithubSignature(secret, rawBody, signature) {
   return expected.length === received.length && timingSafeEqual(expected, received);
 }
 
+// The signature covers only the body, so a replayed request can carry any
+// X-GitHub-Delivery value. The signature itself identifies the signed event.
+function webhookDeliveryKey(triggerId, signature) {
+  return createHash("sha256").update(`${triggerId}\n${signature}`).digest("hex");
+}
+
 export class ControlPlane {
   constructor({ configDir, executeTask, onLifecycle = () => {}, redact = text => text, resolveProject = null }) {
     this.redact = redact;
@@ -313,7 +322,7 @@ export class ControlPlane {
       if (error?.code !== "ENOENT") {
         throw new Error("Control-plane state is unreadable or malformed; refusing to reset automation state");
       }
-      this.state = { version: 1, hosts: [], schedules: [], triggers: [], runs: [] };
+      this.state = { version: 1, hosts: [], schedules: [], triggers: [], runs: [], webhookDeliveries: [] };
       await this.save();
       return this.state;
     }
@@ -333,7 +342,8 @@ export class ControlPlane {
       hosts: parsed.hosts,
       schedules: parsed.schedules,
       triggers: parsed.triggers,
-      runs: parsed.runs.slice(0, 200)
+      runs: parsed.runs.slice(0, 200),
+      webhookDeliveries: Array.isArray(parsed.webhookDeliveries) ? parsed.webhookDeliveries.slice(0, MAX_WEBHOOK_DELIVERIES) : []
     };
     return this.state;
   }
@@ -568,17 +578,26 @@ export class ControlPlane {
     const matching = state.triggers.filter(item => item.enabled && item.source === source && item.event === event);
     const launched = [];
     let githubSignatureMatched = source !== "github.webhook";
+    const oldestDelivery = Date.now() - WEBHOOK_DELIVERY_TTL_MS;
+    const deliveries = state.webhookDeliveries.filter(item => item.at > oldestDelivery);
 
     for (const trigger of matching) {
+      let deliveryKey = null;
       if (source === "github.webhook") {
         if (!verifyGithubSignature(trigger.secret, rawBody, signature)) continue;
         githubSignatureMatched = true;
+        deliveryKey = webhookDeliveryKey(trigger.id, signature);
+        if (deliveries.some(item => item.key === deliveryKey)) continue;
       }
       const active = this.activeTriggers.get(trigger.id) || 0;
       if (active >= trigger.maxConcurrency) continue;
       if (trigger.lastTriggeredAt && Date.now() - trigger.lastTriggeredAt < trigger.minIntervalMs) continue;
 
       trigger.lastTriggeredAt = Date.now();
+      if (deliveryKey) {
+        deliveries.unshift({ key: deliveryKey, at: Date.now() });
+        state.webhookDeliveries = deliveries.slice(0, MAX_WEBHOOK_DELIVERIES);
+      }
       this.activeTriggers.set(trigger.id, active + 1);
       const runId = randomUUID();
       launched.push(runId);
@@ -604,7 +623,8 @@ export class ControlPlane {
       throw error;
     }
 
-    await this.save();
+    // Nothing changed otherwise; anyone can reach the webhook route, so do not write for them.
+    if (launched.length > 0) await this.save();
     return launched;
   }
 
