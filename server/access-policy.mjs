@@ -9,6 +9,16 @@ export function accessLevel(path, method) {
   return 2;
 }
 
+// Writes that can start host commands or coding agents, directly or later through a
+// stored setting, schedule or trigger. A Basic password alone is not enough for these;
+// they need a registered device or a stronger owner session. The signed GitHub webhook
+// is routed before this check and authenticates with its own HMAC.
+const hostExecution = /^\/api\/(?:dev|control|automation|user-automation|system\/cli-mode)(?:\/|$)/;
+
+export function isHostExecutionMutation(path, method) {
+  return method !== 'GET' && method !== 'HEAD' && hostExecution.test(path);
+}
+
 export function checkWorkspaceAccess(level, method, path, session, now = Date.now()) {
   if (level < 3 || path === '/api/secrets/lock' || path === '/api/secrets/status') return null;
   const passkey = session?.assurance === 'passkey' || session?.assurance === 'home-passkey';

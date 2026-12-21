@@ -23,7 +23,7 @@ test("authenticated Tools AI HTTP uses actual project helpers, bounded provider 
     const goal = payload.messages.at(-1).content;
     let content;
     if (payload.messages[0].content.includes("ONE")) {
-      let proposal = { operationId: "git.inspect", input: {} };
+      let proposal = { operationId: "project.map", input: {} };
       if (goal.includes("認証")) proposal = { operationId: "project.search", input: { query: "authenticate" } };
       if (goal.includes("構成")) proposal = { operationId: "project.map", input: {} };
       if (goal.includes("README")) proposal = { operationId: "doc.read", input: { path: goal.includes("escape") ? "../outside.md" : goal.includes("symlink") ? "outside.md" : goal.includes("alias") ? "alias.md" : goal.includes("fifo") ? "pipe.md" : "README.md" } };
@@ -67,6 +67,8 @@ test("authenticated Tools AI HTTP uses actual project helpers, bounded provider 
     assert.equal((await fetch(origin + "/api/tools-ai/runs", { method: "POST", headers: { authorization, origin: "https://wrong.invalid" }, body: "{}" })).status, 403);
     const context = await request("/api/tools-ai/context"); assert.equal(context.status, 200, JSON.stringify(context.data)); assert.equal(context.data.providers[0].ready, true);
     assert.equal(context.data.catalog.filter(o => o.status === "supported").length, 1);
+    // Git inspection moved to DevMoter-Git; the catalog must not offer an operation FAST cannot run.
+    assert.ok(!context.data.catalog.some(o => o.operationId.startsWith("git.")));
     const observe = async (goal, requestId) => {
       const started = await request("/api/tools-ai/runs", { goal, projectId: project.id, providerId: "fixture", model: "fixture-model", requestId });
       assert.equal(started.status, 202, JSON.stringify(started.data));
@@ -78,11 +80,10 @@ test("authenticated Tools AI HTTP uses actual project helpers, bounded provider 
       }
       return run;
     };
-    for (const [goal, type] of [["今の変更を調べて", "git"], ["認証処理を探して", "search"], ["プロジェクト構成を教えて", "map"], ["READMEから起動方法を教えて", "document"], ["接続できない理由を調べて", "diagnostics"]]) {
+    for (const [goal, type] of [["認証処理を探して", "search"], ["プロジェクト構成を教えて", "map"], ["READMEから起動方法を教えて", "document"], ["接続できない理由を調べて", "diagnostics"]]) {
       const run = await observe(goal, `request-${type}`);
       assert.equal(run.status, "completed", JSON.stringify(run)); assert.equal(run.steps[0].result.type, type);
       assert.equal(run.context.project.id, project.id);
-      if (type === "git") { assert.ok(run.steps[0].result.data.files.files.some(f => f.path === "auth.ts")); assert.equal(run.steps[0].result.sharing.excluded, true); }
       if (["search", "map"].includes(type)) assert.equal(run.steps[0].result.builtAt, built.builtAt);
       if (type === "document") assert.match(run.steps[0].result.data.content, /npm start/);
     }
@@ -91,9 +92,9 @@ test("authenticated Tools AI HTTP uses actual project helpers, bounded provider 
     const escapedLink = await observe("README symlink", "symlink-request"); assert.equal(escapedLink.status, "failed"); assert.match(escapedLink.failure, /escapes/);
     const aliasedCode = await observe("README alias", "alias-request"); assert.equal(aliasedCode.status, "failed"); assert.match(aliasedCode.failure, /also be .md/);
     const fifo = await observe("README fifo", "fifo-request"); assert.equal(fifo.status, "failed"); assert.match(fifo.failure, /regular file/);
-    const duplicate = await request("/api/tools-ai/runs", { goal: "今の変更を調べて", projectId: project.id, providerId: "fixture", model: "fixture-model", requestId: "request-git" });
+    const duplicate = await request("/api/tools-ai/runs", { goal: "プロジェクト構成を教えて", projectId: project.id, providerId: "fixture", model: "fixture-model", requestId: "request-map" });
     assert.equal(duplicate.status, 409); assert.equal(duplicate.data.outcome, "completed");
-    const reconciled = await request("/api/tools-ai/requests/request-git"); assert.equal(reconciled.data.status, "completed");
+    const reconciled = await request("/api/tools-ai/requests/request-map"); assert.equal(reconciled.data.status, "completed");
     assert.equal((await request("/api/tools-ai/requests/unknown-request")).status, 404);
     assert.ok(!JSON.stringify(requests).includes("fixture-hidden-credential"));
     const persisted = await readFile(join(root, ".config", "opencode-pocket", "tools-ai-runs.json"), "utf8");

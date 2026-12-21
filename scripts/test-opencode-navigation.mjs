@@ -66,6 +66,10 @@ try {
           const chip = [...document.querySelectorAll("#ocxAttachmentStrip .ocx-attachment-chip")]
             .find(node => node.textContent?.includes("synthetic-private.txt"));
           return chip?.getAttribute("data-status") === "succeeded";
+        }).catch(error => {
+          console.error("Attachment upload was not accepted:", requests.filter(request => request.findings?.length)
+            .map(({ path, method, body, findings }) => ({ path, method, bodyLength: body.length, findings })));
+          throw error;
         });
         preparingAttachment = false;
         // Vite injects a client even with hmr/ws disabled. Its one known startup

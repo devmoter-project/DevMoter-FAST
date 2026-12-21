@@ -46,7 +46,7 @@ test("dispatcher runs real Git/index/Markdown helpers, preserving saved-index fr
     const document = await call("doc.read", { path: "README.md" }); assert.match(document.data.content, /npm start/);
     await assert.rejects(call("doc.read", { path: "auth.ts" }), /Markdown/);
     assert.equal((await call("diagnostics.read")).source, "bounded-host-diagnostics"); assert.equal(observed, 1);
-    await assert.rejects(dispatch({ operationId: "git.inspect", input: {} }, { ...context, project: { ...project, path: "/changed" } }), /scope changed/);
+    await assert.rejects(dispatch({ operationId: "project.map", input: {} }, { ...context, project: { ...project, path: "/changed" } }), /scope changed/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 
@@ -119,12 +119,12 @@ test("Stop suppresses late planning and future calls, preserves completed bounde
   }
 });
 
-test("Stop during git status suppresses later file/diff helper calls", async () => {
-  const controller = new AbortController(); let files = 0;
+test("Stop during an index check suppresses the later map helper call", async () => {
+  const controller = new AbortController(); let maps = 0;
   const project = { id: "p", path: "/fixture" };
-  const dispatch = createDispatcher({ resolveProject: async () => project, gitStatus: async () => { controller.abort(); return {}; }, changedFiles: async () => { files++; return { files: [] }; } });
-  await assert.rejects(dispatch({ operationId: "git.inspect", input: {} }, { project, permissions }, { signal: controller.signal }), /abort/i);
-  assert.equal(files, 0);
+  const dispatch = createDispatcher({ resolveProject: async () => project, index: { status: async () => { controller.abort(); return { ready: true }; }, repoMap: async () => { maps++; return { files: [] }; } } });
+  await assert.rejects(dispatch({ operationId: "project.map", input: {} }, { project, permissions }, { signal: controller.signal }), /abort/i);
+  assert.equal(maps, 0);
 });
 
 test("completion wins a Stop authorization race without being overwritten as unknown", async () => {

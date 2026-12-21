@@ -251,7 +251,9 @@ test("OpenCode relay enforces per-route byte limits, body/upstream timeouts, and
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const rawBody = Buffer.concat(chunks);
-    upstreamHits.push({ method: req.method, path, bytes: rawBody.byteLength });
+    // The server polls these on its own schedule; only relayed requests are counted.
+    const backgroundPoll = req.method === "GET" && ["/api/session", "/api/info", "/session/status"].includes(path);
+    if (!backgroundPoll) upstreamHits.push({ method: req.method, path, bytes: rawBody.byteLength });
 
     if (req.method === "GET" && path === "/api/location") {
       res.writeHead(200, { "content-type": "application/json" });

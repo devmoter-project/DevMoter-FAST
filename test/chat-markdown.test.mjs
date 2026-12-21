@@ -123,13 +123,14 @@ test("partial streamed Markdown is safe and completes correctly", t => {
   assert.equal(target.querySelector("button"), null);
 });
 
-test("tilde fenced code preserves indentation and trailing lines", t => {
+test("tilde fenced code keeps indentation relative to the fence and trailing lines", t => {
   const { dom, target } = fixture();
   t.after(() => dom.window.close());
   const copied = [];
   renderChatMarkdown(target, "  ~~~text\n    a  \n\n  b\n  ~~~", text => copied.push(text));
   target.querySelector("button").click();
-  assert.deepEqual(copied, ["    a  \n\n  b\n"]);
+  // CommonMark removes the fence's own two-space indent from every content line.
+  assert.deepEqual(copied, ["  a  \n\nb\n"]);
 });
 
 test("#350: each code block can wrap long lines without changing what Copy copies", t => {

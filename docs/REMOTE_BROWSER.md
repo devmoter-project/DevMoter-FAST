@@ -137,12 +137,12 @@ Read `~/.config/opencode-pocket/browser-audit.jsonl`. Each line has `at`, `actor
 
 **Real-browser tests on a host**
 
-CI has no usable Chromium for these tests, so `test/browser-session.chromium.test.mjs` and `e2e/remote-browser.test.mjs` skip there. To run them on a host with Chromium and bubblewrap:
+The remote browser server and its tests moved to `DevMoter-Browser` (see `docs/fast-split-20261220.md`). CI has no usable Chromium for these tests, so they skip there. To run them in a `DevMoter-Browser` checkout on a host with Chromium and bubblewrap:
 
 ```bash
 DEVMOTER_TEST_CHROMIUM_BIN=/path/to/chrome \
 DEVMOTER_TEST_CHROMIUM_REQUIRED=1 DEVMOTER_TEST_SANDBOX=required \
-node --test test/browser-session.chromium.test.mjs e2e/remote-browser.test.mjs
+node --test tests/browser-session.chromium.test.mjs
 ```
 
 Without `DEVMOTER_TEST_CHROMIUM_REQUIRED=1` the tests skip silently when Chromium or the sandbox cannot start.

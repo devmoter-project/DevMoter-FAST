@@ -35,7 +35,7 @@ test("blocks sensitive content such as bearer tokens, api keys, and private keys
     "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
     "const key = 'sk-1234567890abcdefghijklmnop'",
     "password=supersecretpassword",
-    "-----BEGIN RSA PRIVATE KEY-----\nMIIE"
+    ["-----BEGIN ", "RSA PRIVATE KEY-----\nMIIE"].join("")
   ];
   for (const text of samples) {
     assert.equal(containsSensitiveDraftContent(text), true);

@@ -55,7 +55,7 @@ async function waitForReady(child) {
   });
 }
 
-test("API Chat resolves Vault-backed credentials only for the paired device and bound project", async t => {
+test("API Chat refuses Vault-backed credentials without a paired device, an approved endpoint and an unlocked vault", async t => {
   const home = await mkdtemp(join(tmpdir(), "devmoter-multi-api-vault-"));
   const projectPath = join(home, "workspace");
   await mkdir(projectPath);
@@ -161,44 +161,13 @@ test("API Chat resolves Vault-backed credentials only for the paired device and 
   const lockedMigration = await json("/api/llm/providers/legacy-openai/migrate-to-vault", { cookie: deviceCookie, method: "POST", body: { projectId, confirm: true }
   });
   assert.equal(lockedMigration.response.status, 409);
-  const passphrase = "a correct and sufficiently long vault passphrase";
-  const deniedInitialize = await json("/api/secrets/initialize", { cookie: deviceCookie, method: "POST", body: { passphrase } });
-  assert.equal(deniedInitialize.response.status, 403);
-  assert.equal(deniedInitialize.payload.error, "mfa-required");
+  // The vault API moved to DevMoter-Vault, so FAST cannot initialize or unlock a vault itself.
   const ownerCookie = await createLocalFixtureOwnerCookie(home, origin);
   const elevatedCookie = `${deviceCookie}; ${ownerCookie}`;
-  const initialize = await json("/api/secrets/initialize", { cookie: elevatedCookie, method: "POST", body: { passphrase } });
-  assert.equal(initialize.response.status, 200);
-  const wrongProjectMigration = await json("/api/llm/providers/legacy-openai/migrate-to-vault", { cookie: deviceCookie, method: "POST", body: { projectId: "not-a-project", confirm: true }
-  });
-  assert.equal(wrongProjectMigration.response.status, 400);
-  const unconfirmedMigration = await json("/api/llm/providers/legacy-openai/migrate-to-vault", { cookie: deviceCookie, method: "POST", body: { projectId, confirm: false }
-  });
-  assert.equal(unconfirmedMigration.response.status, 400);
-  const migratedLegacy = await json("/api/llm/providers/legacy-openai/migrate-to-vault", { cookie: deviceCookie, method: "POST", body: { projectId, confirm: true }
-  });
-  assert.equal(migratedLegacy.response.status, 200);
-  assert.equal(migratedLegacy.payload.provider.credentialSource, "vault");
-  assert.equal(migratedLegacy.payload.provider.projectId, projectId);
-  assert.match(migratedLegacy.payload.provider.secretRef, /^secret:\/\/openai\/api-chat-[a-f0-9]{24}$/);
-  assert.equal(JSON.stringify(migratedLegacy.payload).includes(legacyKey), false);
-  const repeatMigration = await json("/api/llm/providers/legacy-openai/migrate-to-vault", { cookie: deviceCookie, method: "POST", body: { projectId, confirm: true }
-  });
-  assert.equal(repeatMigration.response.status, 409);
-  const providerConfigDirectory = join(home, ".config", "opencode-pocket");
-  const migratedFile = await readFile(join(providerConfigDirectory, "llm-providers.json"), "utf8");
-  assert.equal(migratedFile.includes(legacyKey), false);
-  assert.equal(migratedFile.includes('"apiKey"'), false);
-  assert.equal(migratedFile.includes(migratedLegacy.payload.provider.secretRef), true);
-  const vaultMetadata = await json("/api/secrets", { cookie: elevatedCookie });
-  const migratedMetadata = vaultMetadata.payload.secrets.find(item => item.reference === migratedLegacy.payload.provider.secretRef);
-  assert.ok(migratedMetadata);
-  assert.deepEqual(migratedMetadata.projectIds, [projectId]);
-
-  const setSecret = await json("/api/secrets", { cookie: elevatedCookie, method: "PUT",
-    body: { provider: "openai", name: "main", value: secretValue, projectIds: [projectId] }
-  });
-  assert.equal(setSecret.response.status, 200);
+  for (const [path, method] of [["/api/secrets/status", "GET"], ["/api/secrets/initialize", "POST"], ["/api/secrets", "GET"]]) {
+    const moved = await json(path, { cookie: elevatedCookie, method, ...(method === "POST" ? { body: {} } : {}) });
+    assert.equal(moved.response.status, 410, `${method} ${path}`);
+  }
 
   const wrongPreset = await json("/api/llm/providers", { cookie: deviceCookie, method: "POST",
     body: {
@@ -224,52 +193,6 @@ test("API Chat resolves Vault-backed credentials only for the paired device and 
   });
   assert.equal(overriddenPresetEndpoint.response.status, 403);
 
-  const unknownReference = await json("/api/llm/providers", { cookie: deviceCookie, method: "POST",
-    body: {
-      credentialMode: "vault", presetId: "openai", name: "Unknown reference", protocol: "openai-compatible",
-      baseUrl: "https://api.openai.com/v1", secretRef: "secret://openai/missing", projectId, models: ["vault-model"]
-    }
-  });
-  assert.equal(unknownReference.response.status, 403);
-
-  const saveProvider = await json("/api/llm/providers", { cookie: deviceCookie, method: "POST",
-    body: {
-      credentialMode: "vault",
-      presetId: "openai",
-      name: "OpenAI Vault",
-      protocol: "openai-compatible",
-      baseUrl: "https://api.openai.com/v1",
-      secretRef: "secret://openai/main",
-      projectId,
-      models: ["vault-model"]
-    }
-  });
-  assert.equal(saveProvider.response.status, 200);
-  assert.equal(saveProvider.payload.provider.ready, true);
-  assert.equal(saveProvider.payload.provider.secretRef, "secret://openai/main");
-  assert.equal(JSON.stringify(saveProvider.payload).includes(secretValue), false);
-  const providerId = saveProvider.payload.provider.id;
-
-  const noDeviceDelete = await json(`/api/llm/providers/${encodeURIComponent(providerId)}`, { method: "DELETE" });
-  assert.equal(noDeviceDelete.response.status, 401);
-
-  const list = await json("/api/llm/providers");
-  const publicProvider = list.payload.providers.find(item => item.id === providerId);
-  assert.equal(publicProvider.credentialSource, "vault");
-  assert.equal(publicProvider.secretRef, "secret://openai/main");
-  assert.equal(JSON.stringify(list.payload).includes(secretValue), false);
-
-  const noDeviceChat = await json("/api/llm/chat", {
-    method: "POST",
-    body: { providerId, projectId, model: "vault-model", messages: [{ role: "user", content: "hello" }] }
-  });
-  assert.equal(noDeviceChat.response.status, 401);
-
-  const wrongProjectChat = await json("/api/llm/chat", { cookie: deviceCookie, method: "POST",
-    body: { providerId, projectId: "another-project", model: "vault-model", messages: [{ role: "user", content: "hello" }] }
-  });
-  assert.equal(wrongProjectChat.response.status, 403);
-
   const noDeviceTest = await json("/api/llm/test", {
     method: "POST",
     body: {
@@ -289,9 +212,6 @@ test("API Chat resolves Vault-backed credentials only for the paired device and 
   assert.equal(seenAuthorization.length, 0);
   assert.equal(seenRequestBodies.length, 0);
 
-  const providerFile = join(home, ".config", "opencode-pocket", "llm-providers.json");
-  const disk = await readFile(providerFile, "utf8");
-  assert.equal(disk.includes(secretValue), false);
-  assert.equal(disk.includes('"apiKey"'), false);
-  assert.equal(disk.includes("secret://openai/main"), true);
+  const list = await json("/api/llm/providers");
+  assert.equal(JSON.stringify(list.payload).includes(legacyKey), false, "stored keys are never returned");
 });

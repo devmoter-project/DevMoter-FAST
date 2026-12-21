@@ -24,7 +24,6 @@ async function runRepoMap({ buildIndex }) {
   if (buildIndex) await index.rebuild(project.id);
   const dispatch = createDispatcher({
     resolveProject: async () => project,
-    gitStatus: async () => ({}), changedFiles: async () => ({ files: [] }), fileDiff: async () => ({}),
     index, readMarkdown: async () => ({}), diagnostics: async () => ({})
   });
   const store = createRunStore({ filePath: join(root, "runs.json") });

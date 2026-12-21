@@ -4,7 +4,6 @@ export const CATALOG_VERSION = "tools-ai-read-v1";
 const object = properties => ({ type: "object", properties, additionalProperties: false });
 const integer = maximum => ({ type: "integer", minimum: 1, maximum });
 const definitions = [
-  ["git.inspect", object({ maxFiles: integer(10) }), "git", true, "project-read"],
   ["project.search", { ...object({ query: { type: "string", minLength: 1, maxLength: 200 }, limit: integer(20) }), required: ["query"] }, "search", true, "project-read"],
   ["project.map", object({}), "map", true, "project-read"],
   ["doc.read", { ...object({ path: { type: "string", minLength: 1, maxLength: 300, pattern: "\\.[mM][dD]$" } }), required: ["path"] }, "document", true, "project-read"],
