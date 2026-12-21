@@ -4028,7 +4028,12 @@ const server = http.createServer(async (req, res) => {
     const level = accessLevel(url.pathname, req.method);
     // Paired devices and HOME sessions have already been revalidated by externalAuth.
     const isCliModeMutation = req.method !== "GET" && req.method !== "HEAD" && /^\/api\/system\/cli-mode(?:\/|$)/.test(url.pathname);
-    if (((level === 2 && /^\/api\/(browser|codex|devin|antigravity|integrations\/antigravity|workspace-control|session-control)(?:\/|$)/.test(url.pathname)) || isCliModeMutation)
+    // Audit #1174: a Basic password alone must not change dev settings, run verification
+    // commands or repair tooling. Those writes need a registered device, like the other
+    // host-execution routes.
+    const isDevWorkflowMutation = req.method !== "GET" && req.method !== "HEAD"
+      && /^\/api\/dev\/(settings|verify|repair|review|ci|extension|acp|mcp)(?:\/|$)/.test(url.pathname);
+    if (((level === 2 && /^\/api\/(browser|codex|devin|antigravity|integrations\/antigravity|workspace-control|session-control)(?:\/|$)/.test(url.pathname)) || isCliModeMutation || isDevWorkflowMutation)
         && !["paired-device", "home-mfa", "home-passkey", "passkey"].includes(ownerSession?.assurance)
         && !await systemFeatures.authenticate(req, { optional: true })) {
       json(res, 403, { error: "device-required", message: "この端末を登録してから操作してください。" });
