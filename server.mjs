@@ -17,6 +17,7 @@ import { canonicalOpenCodeEvent, createSseReader, lastAssistantText, lastTurnFai
 import { createOpenCodeClient } from "./server/opencode-api.mjs";
 import { createOpenCodeFreeOnlyGuard, formatFreeOnlyErrorBody, OpenCodeFreeOnlyError, parseFreeOnlyEnv } from "./server/opencode-free-only.mjs";
 import { assertSafeMarkdownRelativePath, CONTROL_CHARS, createUploadPath, decodeUploadDataUrl, isInsideHome, isAllowedCodexRpc, codexRpcAuthorityOverride, validateCodexRpcParams, validateDevinRpcRequest, normalizeNewProjectPath, readDistStaticFile, resolveAuthorizedUploadPath } from "./server/security-helpers.mjs";
+import { createStaticCompressor } from "./server/static-compression.mjs";
 import { buildProxyResponseHeaders, isTextualProxyMediaType, PROXY_SECURITY_HEADERS, staticSecurityHeaders } from "./server/security-headers.mjs";
 import { applyBaselineSecurityHeaders } from "./server/response-security.mjs";
 import {
@@ -202,6 +203,7 @@ const PORT = Number(process.env.POCKET_PORT || 8787);
 const HOST = process.env.POCKET_HOST || "127.0.0.1";
 assertSafeHttpBind(HOST, process.env);
 const DIST = fileURLToPath(new URL("./dist/", import.meta.url));
+const compressStatic = createStaticCompressor();
 // The login page is plain static source (not processed by Vite), so it is served
 // straight from public/: sign-in works before the first build, and in tests.
 const LOGIN_ASSETS = new Map([
@@ -3871,8 +3873,9 @@ async function serveStatic(req, res, { allowSpaFallback = true } = {}) {
     json(res, result.status, { error: result.error });
     return;
   }
-  res.writeHead(200, staticSecurityHeaders(result.contentType));
-  res.end(req.method === "HEAD" ? undefined : result.data);
+  const { body, headers } = await compressStatic(result.data, result.contentType, req.headers["accept-encoding"]);
+  res.writeHead(200, { ...staticSecurityHeaders(result.contentType), ...headers, "content-length": body.length });
+  res.end(req.method === "HEAD" ? undefined : body);
 }
 
 // PWA metadata a browser must fetch without a login (the login page itself is
