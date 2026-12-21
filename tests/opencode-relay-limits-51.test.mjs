@@ -389,7 +389,10 @@ test("OpenCode relay enforces per-route byte limits, body/upstream timeouts, and
   assert.equal(created.id, "ses_limit_51");
 
   // 2. Per-route limit: POST /api/opencode/session/ses_limit_51/agent limit is 16 KiB.
-  const hitsBeforeAgentOversize = upstreamHits.length;
+  // Count only agent-route hits: the relay also polls /session/status in the background
+  // after session creation, which is unrelated to this request.
+  const agentHits = () => upstreamHits.filter(hit => hit.path.endsWith("/agent")).length;
+  const hitsBeforeAgentOversize = agentHits();
   const agentOversize = await fetch(`${baseUrl}/api/opencode/session/ses_limit_51/agent`, {
     method: "POST",
     headers: postHeaders(),
@@ -401,7 +404,7 @@ test("OpenCode relay enforces per-route byte limits, body/upstream timeouts, and
   const agentOversizeJson = await agentOversize.json();
   assert.equal(agentOversizeJson.code, "BODY_TOO_LARGE");
   assert.equal(agentOversizeJson.limitBytes, 16 * 1024);
-  assert.equal(upstreamHits.length, hitsBeforeAgentOversize, "oversized agent request must not reach upstream");
+  assert.equal(agentHits(), hitsBeforeAgentOversize, "oversized agent request must not reach upstream");
 
   // 3. Per-route limit: POST /api/opencode/session limit is 64 KiB (chunked without Content-Length + multi-byte UTF-8).
   const hitsBeforeChunked = upstreamHits.length;

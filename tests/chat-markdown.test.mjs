@@ -129,7 +129,9 @@ test("tilde fenced code preserves indentation and trailing lines", t => {
   const copied = [];
   renderChatMarkdown(target, "  ~~~text\n    a  \n\n  b\n  ~~~", text => copied.push(text));
   target.querySelector("button").click();
-  assert.deepEqual(copied, ["    a  \n\n  b\n"]);
+  // CommonMark removes the opening fence's indentation (2 spaces) from each content line,
+  // and Copy must match what the block displays.
+  assert.deepEqual(copied, ["  a  \n\nb\n"]);
 });
 
 test("#350: each code block can wrap long lines without changing what Copy copies", t => {
