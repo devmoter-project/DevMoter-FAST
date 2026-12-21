@@ -1,3 +1,4 @@
+import { isProcessGone } from "./helpers/process-gone.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
@@ -194,7 +195,7 @@ setTimeout(() => {}, 60000);`);
   assert.ok(Date.now() - began < 10_000);
   const pids = JSON.parse(await readFile(join(dir, "pids.json"), "utf8"));
   await new Promise(resolve => setTimeout(resolve, 200));
-  for (const pid of pids) assert.throws(() => process.kill(pid, 0), /ESRCH/);
+  for (const pid of pids) assert.equal(isProcessGone(pid), true, `pid  must be gone`);
 });
 
 test("working directories must resolve inside a registered workspace root", async () => {
@@ -435,7 +436,7 @@ setTimeout(() => {}, 60000);`);
   );
   const pids = JSON.parse(await readFile(join(dir, "pids.json"), "utf8"));
   await new Promise(resolve => setTimeout(resolve, 200));
-  for (const pid of pids) assert.throws(() => process.kill(pid, 0), /ESRCH/);
+  for (const pid of pids) assert.equal(isProcessGone(pid), true, `pid  must be gone`);
 });
 
 test("run registry cancelAll aborts active runs and reaps tracked orphan processes", async () => {
@@ -562,7 +563,7 @@ setTimeout(() => {}, 60000);`);
   assert.ok(Date.now() - began < 5_000);
   const pids = JSON.parse(await readFile(join(dir, "pids.json"), "utf8"));
   await new Promise(resolve => setTimeout(resolve, 150));
-  for (const pid of pids) assert.throws(() => process.kill(pid, 0), /ESRCH/);
+  for (const pid of pids) assert.equal(isProcessGone(pid), true, `pid  must be gone`);
 });
 
 test("runAntigravityPrompt reports signal-terminated abnormal exit", async () => {
