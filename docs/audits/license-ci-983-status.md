@@ -8,7 +8,7 @@ This slice does **not** prove full legal compliance. Unresolved items are kept e
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| SPDX parser, `OR` selection, `WITH` exception, policy evaluation | Partial (implemented slice) | Added `scripts/spdx-license.mjs` and `test/spdx-license.test.mjs`. File-scope and asset-level license evidence still pending. |
+| SPDX parser, `OR` selection, `WITH` exception, policy evaluation | Partial (implemented slice) | Added `scripts/spdx-license.mjs` and `tests/spdx-license.test.mjs`. File-scope and asset-level license evidence still pending. |
 | Initial Actions run & scanner verification (`conditional`/`onnxruntime`) | Open | Requires GitHub Actions run logs and PR #391 artifacts. |
 | Transitive dependency resolution (ORT) & `SOURCES.tsv`/SBOM reconciliation | Open | No `SOURCES.tsv` or ORT integration present in this worktree yet. |
 | Upstream artifact/LICENSE/NOTICE hash pinning & obligations ledger | Open | Pending hash manifest and exception ledger. |

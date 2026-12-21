@@ -52,17 +52,17 @@ async function testFiles(dir) {
 }
 
 test("npm test covers every test file at any depth", async () => {
-  assert.equal(pkg.scripts.test, 'node --test "test/**/*.test.mjs"');
+  assert.equal(pkg.scripts.test, 'node --test "tests/**/*.test.mjs"');
   const { globSync } = await import("node:fs");
   const base = new URL(".", root).pathname;
-  const expected = (await testFiles(join(base, "test"))).map(path => relative(base, path)).sort();
-  const matched = globSync("test/**/*.test.mjs", { cwd: base }).sort();
+  const expected = (await testFiles(join(base, "tests"))).map(path => relative(base, path)).sort();
+  const matched = globSync("tests/**/*.test.mjs", { cwd: base }).sort();
   assert.deepEqual(matched, expected);
   assert.ok(expected.some(path => path.split("/").length > 2), "nested test directories exist");
 });
 
 test("lint checks the CLI, browser tests and Vite config too", async () => {
   const lint = await readFile(new URL("scripts/lint.mjs", root), "utf8");
-  for (const dir of ["src", "server", "test", "scripts", "public", "cli", "e2e"]) assert.match(lint, new RegExp(`"${dir}"`));
+  for (const dir of ["src", "server", "tests", "scripts", "public", "cli", "e2e"]) assert.match(lint, new RegExp(`"${dir}"`));
   assert.match(lint, /"vite\.config\.ts"/);
 });

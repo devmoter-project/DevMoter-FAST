@@ -18,8 +18,8 @@
 
 | ファイル | 主なエクスポート | 現行の挙動 | 呼び出し元（`server.mjs` / `server/` / `src/`） |
 | --- | --- | --- | --- |
-| [security-agent-gate.mjs](../../server/security-agent-gate.mjs) | `FAST_AGENT_PRINCIPAL`, `createDefenseGate`, `defenseGateFromEnv`, `assertDefenseAllows` | `DEVMOTER_SECURITY_AGENT_URL` 未設定時は no-op。設定時は loopback HTTP のみ許可し、到達不能・不正応答時は `read` 以外を fail-closed で拒否（403 / `DEVMOTER_SECURITY_BLOCKED`）。 | 未接続（`test/` のみ参照） |
-| [security-agent-bridge.mjs](../../server/security-agent-bridge.mjs) | `FAST_SECURITY_PRINCIPAL`, `F16_WRAPPED_MODULES`, `fastSecurityAgentConfigFromEnv`, `createFastSecurityAgentBridge` | `auth` 等 7 モジュールを対象とした contract-wrap ブリッジ。loopback HTTP のみ許可し、設定時は fail-closed。 | 未接続（`test/` のみ参照） |
+| [security-agent-gate.mjs](../../server/security-agent-gate.mjs) | `FAST_AGENT_PRINCIPAL`, `createDefenseGate`, `defenseGateFromEnv`, `assertDefenseAllows` | `DEVMOTER_SECURITY_AGENT_URL` 未設定時は no-op。設定時は loopback HTTP のみ許可し、到達不能・不正応答時は `read` 以外を fail-closed で拒否（403 / `DEVMOTER_SECURITY_BLOCKED`）。 | 未接続（`tests/` のみ参照） |
+| [security-agent-bridge.mjs](../../server/security-agent-bridge.mjs) | `FAST_SECURITY_PRINCIPAL`, `F16_WRAPPED_MODULES`, `fastSecurityAgentConfigFromEnv`, `createFastSecurityAgentBridge` | `auth` 等 7 モジュールを対象とした contract-wrap ブリッジ。loopback HTTP のみ許可し、設定時は fail-closed。 | 未接続（`tests/` のみ参照） |
 | [security-agent-sign-in.mjs](../../server/security-agent-sign-in.mjs) | `createAgentSignIn` | `security-agent-gate.mjs` から利用。 | `server/security-agent-gate.mjs` |
 
 ### 2. Sentinel（独立監視・停止連携）
@@ -32,7 +32,7 @@
 実行コマンド:
 
 ```sh
-node --test test/security-agent-gate.test.mjs test/security-agent-bridge.test.mjs
+node --test tests/security-agent-gate.test.mjs tests/security-agent-bridge.test.mjs
 ```
 
 結果: `9 pass, 0 fail` (`duration_ms: 929.077497`)

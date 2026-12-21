@@ -140,7 +140,7 @@ see §2.)
   `server/opencode-api.mjs` turns any non-2xx upstream answer into a
   thrown error carrying the HTTP status; there is no retry or fallback
   that proceeds unauthenticated. Test 3 in
-  `test/opencode-upstream-boundary.test.mjs` shows a wrong or absent
+  `tests/opencode-upstream-boundary.test.mjs` shows a wrong or absent
   credential surfacing as a 401 error, while the configured credential
   succeeds.
 - **But DevMoter itself does not verify that the upstream demands
@@ -163,7 +163,7 @@ the loopback bind. Any same-user process can:
    or DevMoter processes via `/proc/<pid>/environ`.
 3. Connect to `127.0.0.1:49374` directly and use the credential.
 
-Test 2 in `test/opencode-upstream-boundary.test.mjs` demonstrates
+Test 2 in `tests/opencode-upstream-boundary.test.mjs` demonstrates
 exactly this: a standalone child process that reads the credential
 file and calls the upstream gets full access without any DevMoter
 code being involved; with a wrong credential it is refused.
@@ -194,7 +194,7 @@ What still holds despite this:
 
 ## 6. Verification
 
-`test/opencode-upstream-boundary.test.mjs` (throwaway secrets, temp
+`tests/opencode-upstream-boundary.test.mjs` (throwaway secrets, temp
 dirs, loopback only, deterministic):
 
 1. Runs the real bootstrap block extracted from

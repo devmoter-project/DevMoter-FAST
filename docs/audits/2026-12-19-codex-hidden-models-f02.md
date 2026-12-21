@@ -18,6 +18,6 @@
 
 ## Regression Test
 
-- `test/codex-model-catalog.test.mjs` verifies:
+- `tests/codex-model-catalog.test.mjs` verifies:
   - `normalizeCodexModels()` preserves `hidden: false` (default) and `hidden: true`.
   - `src/codex.ts` renders the `cx-model-group` header using `codex.models.otherGroup` and sets `option.dataset.modelHidden = "true"` only for hidden models.

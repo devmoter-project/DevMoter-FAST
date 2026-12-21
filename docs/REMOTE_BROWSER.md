@@ -137,12 +137,12 @@ Read `~/.config/opencode-pocket/browser-audit.jsonl`. Each line has `at`, `actor
 
 **Real-browser tests on a host**
 
-CI has no usable Chromium for these tests, so `test/browser-session.chromium.test.mjs` and `e2e/remote-browser.test.mjs` skip there. To run them on a host with Chromium and bubblewrap:
+CI has no usable Chromium for these tests, so `tests/browser-session.chromium.test.mjs` and `e2e/remote-browser.test.mjs` skip there. To run them on a host with Chromium and bubblewrap:
 
 ```bash
 DEVMOTER_TEST_CHROMIUM_BIN=/path/to/chrome \
 DEVMOTER_TEST_CHROMIUM_REQUIRED=1 DEVMOTER_TEST_SANDBOX=required \
-node --test test/browser-session.chromium.test.mjs e2e/remote-browser.test.mjs
+node --test tests/browser-session.chromium.test.mjs e2e/remote-browser.test.mjs
 ```
 
 Without `DEVMOTER_TEST_CHROMIUM_REQUIRED=1` the tests skip silently when Chromium or the sandbox cannot start.
@@ -150,7 +150,7 @@ Without `DEVMOTER_TEST_CHROMIUM_REQUIRED=1` the tests skip silently when Chromiu
 ## Known limits
 
 - **Verified only on x86_64 with Chrome for Testing** under bubblewrap. ARM64 hosts and the Debian `chromium` package are unverified.
-- **Network isolation is checked by a probe, not by every browser feature.** `test/browser-sandbox.real.test.mjs` runs the real sandbox command and confirms the project is not readable, other loopback ports, external TCP, DNS and UDP fail and the preview is reachable. Service Worker, iframe, redirect and `blob:`/`data:` handling inside Chromium were not exercised one by one; they cannot leave the network namespace except through the preview relay.
+- **Network isolation is checked by a probe, not by every browser feature.** `tests/browser-sandbox.real.test.mjs` runs the real sandbox command and confirms the project is not readable, other loopback ports, external TCP, DNS and UDP fail and the preview is reachable. Service Worker, iframe, redirect and `blob:`/`data:` handling inside Chromium were not exercised one by one; they cannot leave the network namespace except through the preview relay.
 - **Real Codex / OpenCode launch of `devmoter browser-mcp` is unverified.** The MCP server is covered by JSON-RPC tests against a fake API, and Agent Run injection by unit tests; OpenCode has no automatic injection.
 - **CI skips the real-Chromium tests** (no usable Chromium/user namespaces on the runners); only unit, integration and JSDOM UI tests run there.
 - **iPhone / Android / iOS client** behaviour (soft keyboard, IME, gestures, reconnect after backgrounding) has not been checked on real devices.

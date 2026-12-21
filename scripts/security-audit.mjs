@@ -103,7 +103,7 @@ check(!/^tailscale serve reset\s*$/m.test(securityDocs),
 check(codeqlWorkflow.includes("javascript-typescript") && codeqlWorkflow.includes("language: [javascript-typescript, actions]"),
   "CodeQL scans JavaScript/TypeScript and GitHub Actions");
 for (const gap of findCiEnforcementGaps(ciWorkflow)) check(false, gap);
-check(pkg.scripts?.test?.includes('"test/**/*.test.mjs"'),
+check(pkg.scripts?.test?.includes('"tests/**/*.test.mjs"'),
   "npm test lets Node expand the test glob, so nested test files cannot be skipped");
 for (const [name, workflow] of [["CI", ciWorkflow], ["Security Audit", auditWorkflow]]) {
   check(/permissions:\n\s+contents: read/.test(workflow), name + " has a read-only repository token");

@@ -32,4 +32,4 @@ FAST renders untrusted chat messages containing Markdown, fenced code blocks, ta
 
 ## Rollback
 
-Revert the changes to `src/chat-markdown.mjs`, `test/chat-markdown.test.mjs`, and this ADR. No database migrations, API contracts, or dependencies are affected.
+Revert the changes to `src/chat-markdown.mjs`, `tests/chat-markdown.test.mjs`, and this ADR. No database migrations, API contracts, or dependencies are affected.

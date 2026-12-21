@@ -16,7 +16,7 @@
 | 既存アダプター実装 | [server/antigravity-adapter.mjs](../../server/antigravity-adapter.mjs) | 棚卸し済み |
 | セットアップアダプター | [server/setup/adapters/antigravity.mjs](../../server/setup/adapters/antigravity.mjs) | 棚卸し済み |
 | フロントエンドUI | [src/antigravity.ts](../../src/antigravity.ts) | 棚卸し済み |
-| 関連テスト | [test/antigravity-adapter.test.mjs](../../test/antigravity-adapter.test.mjs) | 棚卸し済み |
+| 関連テスト | [tests/antigravity-adapter.test.mjs](../../tests/antigravity-adapter.test.mjs) | 棚卸し済み |
 
 ## 2. 規約・仕様の確認項目（要確認事項）
 

@@ -162,7 +162,11 @@ test("OpenCode event stream merges OPENCODE_DIRECTORY and registered project dir
 });
 
 test("a project opened from GitHub is followed by open event streams", async () => {
+  // GitHub-opened projects are registered through the shared add/create route,
+  // so that route is where open event streams must be notified.
   const source = await readFile(new URL("../server.mjs", import.meta.url), "utf8");
-  const handler = source.slice(source.indexOf("async function githubOpen("), source.indexOf("async function githubFetch("));
-  assert.match(handler, /for \(const follow of openCodeEventFollowers\) follow\(result\.path\)/);
+  const start = source.indexOf("async function projectsCreateOrAdd(");
+  const end = source.indexOf("\nasync function ", start + 1);
+  const handler = source.slice(start, end);
+  assert.match(handler, /for \(const follow of openCodeEventFollowers\) follow\(project\.path\)/);
 });

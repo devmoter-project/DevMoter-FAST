@@ -25,10 +25,10 @@ Migrated from `Devmoter-OS#45`.
 - [ ] #52 [Medium] 添付割当とTTL
 - [ ] #53 [Medium] 実形式検証
 - [ ] #54 [Medium] SSE切断解放
-- [ ] #55 [Medium] 重複防止 — 既存モジュール: `server/opencode-idempotency.mjs`, `test/opencode-idempotency-55.test.mjs`（統合・実機確認待ち）
+- [ ] #55 [Medium] 重複防止 — 既存モジュール: `server/opencode-idempotency.mjs`, `tests/opencode-idempotency-55.test.mjs`（統合・実機確認待ち）
 
 ### モデル選択・無課金 (5件)
-- [ ] #56 [High] 無課金保証 — 既存モジュール: `server/opencode-free-only.mjs`, `test/opencode-free-only-56.test.mjs`（統合・実機確認待ち）
+- [ ] #56 [High] 無課金保証 — 既存モジュール: `server/opencode-free-only.mjs`, `tests/opencode-free-only-56.test.mjs`（統合・実機確認待ち）
 - [ ] #57 [High] 料金情報保持
 - [ ] #58 [Medium] 無料優先
 - [ ] #59 [Medium] 設定復元

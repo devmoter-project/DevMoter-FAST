@@ -15,9 +15,9 @@ The current `DevMoter-FAST` codebase already enforces a deny-by-default allowlis
 
 ## Verification
 
-- Added [test/opencode-allowlist-1021.test.mjs](../../test/opencode-allowlist-1021.test.mjs) (zero external dependencies) covering `PROXY_ROUTE_TABLE` shape, acceptance of all allowlisted method/route pairs, and rejection of unallowlisted routes, wrong methods, and adapter-owned routes.
-- `node --test test/opencode-allowlist-1021.test.mjs`: 3/3 passed.
-- Existing `test/proxy-route-policy-588.integration.test.mjs` could not be executed in this worktree because `node_modules` (`typescript-legacy`) is not installed.
+- Added [tests/opencode-allowlist-1021.test.mjs](../../tests/opencode-allowlist-1021.test.mjs) (zero external dependencies) covering `PROXY_ROUTE_TABLE` shape, acceptance of all allowlisted method/route pairs, and rejection of unallowlisted routes, wrong methods, and adapter-owned routes.
+- `node --test tests/opencode-allowlist-1021.test.mjs`: 3/3 passed.
+- Existing `tests/proxy-route-policy-588.integration.test.mjs` could not be executed in this worktree because `node_modules` (`typescript-legacy`) is not installed.
 
 ## Remaining Limitations
 

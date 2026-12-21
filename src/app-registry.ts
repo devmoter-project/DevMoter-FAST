@@ -49,7 +49,7 @@ const APP_DEFINITIONS: AppDefinition[] = [
 // Line icons for system commands (Settings rows, the ☰ menu, file lists): same
 // 24px grid as the App icons above; CSS draws them with a 1.5 stroke in the text
 // color. Modules that tests load standalone (settings.ts, unified-workspace-nav.ts,
-// advanced.ts) inline exact copies; test/line-icons.test.mjs keeps every copy identical.
+// advanced.ts) inline exact copies; tests/line-icons.test.mjs keeps every copy identical.
 export const SYSTEM_ICONS = Object.freeze({
   "home": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>',
   "tools": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg>',

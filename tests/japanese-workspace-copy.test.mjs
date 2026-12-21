@@ -82,18 +82,16 @@ test("Japanese locale translates Home, workspace navigation, and Review copy and
   assert.equal(home.querySelector(".dm-home-search-trigger strong").textContent, "検索");
   const appLabels = {
     chat: "チャット", antigravity: "Antigravity", projects: "プロジェクト", "mission-control": "状況",
-    knowledge: "ナレッジ", git: "Git", review: "レビュー",
-    agents: "エージェント", sessions: "セッション・実行履歴", browser: "ブラウザー",
+    review: "レビュー",
+    sessions: "セッション・実行履歴",
     automation: "自動化", "developer-workflows": "開発ワークフロー"
   };
   for (const [id, label] of Object.entries(appLabels)) {
     assert.equal(home.querySelector(`[data-home-app="${id}"] strong`).textContent, label, `${id} label`);
   }
   assert.equal(home.querySelector('[data-home-app="developer-workflows"]').title, "MCP、スキル、ルール、ACP、CI、検証");
-  assert.equal(home.querySelector('[data-home-app="knowledge"]').getAttribute("aria-label"), "ナレッジ");
-  assert.equal(home.querySelector('[data-home-app="browser"]').getAttribute("aria-label"), "ブラウザー、プレビュー");
   assert.equal(home.querySelector('[data-home-quick-action="chat"]').getAttribute("aria-label"), "チャットを開く");
-  assert.equal(home.querySelector("[data-home-app-count]").textContent, "13件");
+  assert.equal(home.querySelector("[data-home-app-count]").textContent, "9件");
 
   const nav = window.document.querySelector("#dmTaskFirstWorkspace");
   assert.equal(nav.querySelector("[data-workspace-home]").getAttribute("aria-label"), "DevMoter FAST ホーム");

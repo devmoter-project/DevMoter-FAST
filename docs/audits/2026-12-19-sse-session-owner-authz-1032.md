@@ -21,7 +21,7 @@ This note records a targeted inspection of SSE (`text/event-stream`) endpoints i
 
 ## Verification Run
 
-- Ran `node --test test/agent-run-api.test.mjs` to confirm the existing `/api/agent-runs/events` authorization coverage.
+- Ran `node --test tests/agent-run-api.test.mjs` to confirm the existing `/api/agent-runs/events` authorization coverage.
 
 ## Open Items (for Parent `#32`)
 

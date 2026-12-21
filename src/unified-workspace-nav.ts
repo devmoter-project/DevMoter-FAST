@@ -28,7 +28,7 @@ function escapeHtml(value: unknown) {
 
 // The ☰ menu uses the same line-icon set as Home and Settings. Exact copies of
 // APP_REGISTRY / SYSTEM_ICONS (app-registry.ts); this module is loaded standalone
-// by tests, so it cannot import them (test/line-icons.test.mjs keeps them equal).
+// by tests, so it cannot import them (tests/line-icons.test.mjs keeps them equal).
 const ICONS: Record<string, string> = {
   "chat": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12Z"/></svg>',
   "checkpoint": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>',

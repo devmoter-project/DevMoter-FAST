@@ -13,7 +13,7 @@ Bundled independent copies already removed: `base/` + `math-engine/`
   FAST's office feature, not just a duplicate copy.
 - Terminal: `server/terminal.mjs`, `terminal-websocket.mjs`,
   `terminal-session-store.mjs` are created in `server.mjs`
-  (`createTerminalManager`) with tests under `test/terminal-*.test.mjs`.
+  (`createTerminalManager`) with tests under `tests/terminal-*.test.mjs`.
   Standalone `DevMoter-Terminal` exists; same reasoning as Office.
 - Git: `server/git-workspace.mjs` and `server/github.mjs` are imported
   by `server.mjs` for workspace diff/status and GitHub repo picking.

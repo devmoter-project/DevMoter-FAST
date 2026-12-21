@@ -54,7 +54,9 @@ test("no-follow writes fail closed when the platform lacks O_NOFOLLOW", () => {
 
 test("project markdown save uses the no-follow writer", () => {
   const source = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
-  const body = source.slice(source.indexOf("async function projectWriteFile"), source.indexOf("async function projectGitStatus"));
+  const start = source.indexOf("async function projectWriteFile");
+  const end = source.indexOf("\nfunction ", start);
+  const body = source.slice(start, end);
   assert.match(body, /writeFileNoFollow\(/);
   assert.doesNotMatch(body, /writeFile\(/);
 });

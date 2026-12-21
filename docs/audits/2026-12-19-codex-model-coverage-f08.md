@@ -3,7 +3,7 @@
 - Date: 2026-12-19
 - Issue: `#987` (migrated from Devmoter-OS `#97`, parent `#77`)
 - Severity: Medium (provisional static audit finding)
-- Scope: [src/codex.ts](../../src/codex.ts), [src/codex-reasoning.mjs](../../src/codex-reasoning.mjs), [test/codex-model-catalog.test.mjs](../../test/codex-model-catalog.test.mjs)
+- Scope: [src/codex.ts](../../src/codex.ts), [src/codex-reasoning.mjs](../../src/codex-reasoning.mjs), [tests/codex-model-catalog.test.mjs](../../tests/codex-model-catalog.test.mjs)
 - Target CLI in environment: `codex-cli 0.164.0-alpha.9` (`/opt/hatch-image/bin/codex`)
 
 ## Finding Summary
@@ -30,7 +30,7 @@ F08 requested verification of per-provider model coverage for Codex, noting that
 Ran:
 
 ```bash
-node --test test/codex-model-catalog.test.mjs
+node --test tests/codex-model-catalog.test.mjs
 ```
 
 Result: **3 passed, 0 failed** (389.09 ms):

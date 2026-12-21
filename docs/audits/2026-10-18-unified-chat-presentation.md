@@ -8,8 +8,8 @@ Extend the opt-in `?unifiedUI=1` Stitch × ZCode-inspired palette from navigatio
 
 - `src/unified-workspace-chat.css`: one guarded presentation layer for all three providers. Dark/cyan tokens, light mode, headings, transcript, user/assistant messages, Markdown/code/table treatment, prompt composer, model/agent controls, focus and disabled send states.
 - `src/unified-workspace-nav.ts`: load CSS from the already gated navigation chunk. Normal UI is unaffected.
-- `test/unified-workspace-chat.test.mjs`: CSS syntax, feature-gate, native input/permission ownership checks.
-- `test/unified-workspace-nav.test.mjs`: omit both CSS imports in its JSDOM-only dynamic test harness.
+- `tests/unified-workspace-chat.test.mjs`: CSS syntax, feature-gate, native input/permission ownership checks.
+- `tests/unified-workspace-nav.test.mjs`: omit both CSS imports in its JSDOM-only dynamic test harness.
 
 ### Boundaries preserved
 

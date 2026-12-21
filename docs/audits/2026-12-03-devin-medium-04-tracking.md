@@ -17,9 +17,9 @@ A repository search for `Medium-04`, `Devmoter-OS/issues/32`, `Devmoter-OS/issue
 The following files represent the primary Devin-related surface currently in this repository for future cross-referencing once the original audit record is recovered:
 
 - `server/devin-bridge.mjs` (bridge and auth status parsing)
-- `test/devin-bridge.test.mjs`
-- `test/devin-chat-ui.test.mjs`
-- `test/devin-ui-gate.test.mjs`
+- `tests/devin-bridge.test.mjs`
+- `tests/devin-chat-ui.test.mjs`
+- `tests/devin-ui-gate.test.mjs`
 
 ## Finding Reconciliation
 

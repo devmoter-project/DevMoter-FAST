@@ -17,4 +17,4 @@ Each chat surface's sidebar is its conversation list. Order, top to bottom:
 
 Switching screens or AI stays in the ☰ workspace menu (see `chat-navigation.md`).
 
-Verify with `node --test test/codex-history-sidebar.test.mjs test/tools-navigation.test.mjs`.
+Verify with `node --test tests/codex-history-sidebar.test.mjs tests/tools-navigation.test.mjs`.

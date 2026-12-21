@@ -33,4 +33,4 @@
 
 ## 4. ロールバック計画
 
-本変更はすべて additive な export 追加であり、既存呼び出し元は変更していない。問題が発生した場合は `src/execution-state.mjs`, `src/event-recovery.mjs`, `server/operation-registry.mjs`, 本 ADR, および `test/fx02-execution-state-recovery-auth.test.mjs` を revert するだけで完全に復旧する。
+本変更はすべて additive な export 追加であり、既存呼び出し元は変更していない。問題が発生した場合は `src/execution-state.mjs`, `src/event-recovery.mjs`, `server/operation-registry.mjs`, 本 ADR, および `tests/fx02-execution-state-recovery-auth.test.mjs` を revert するだけで完全に復旧する。

@@ -22,16 +22,16 @@ FAST product access control, API keys, ownership checks and operation approvals 
 
 | Area | Implementation | Dependencies | Callers |
 | --- | --- | --- | --- |
-| Account / user | server/external-auth.mjs (ExternalAuth, owner identity), server/owner-session-store.mjs, public/login.js, docs/auth-v2.md | - | server.mjs; test/{external-auth,auth-v2-server.integration,account-ui}.test.mjs |
-| OAuth / OIDC | server/oidc-auth.mjs (411 lines), integration/os/src/oidc-client.mjs (913 lines, relying party) | oauth4webapi 3.8.9 | server.mjs imports createOidcRelyingParty/OidcAuth; test/oidc-auth.test.mjs |
+| Account / user | server/external-auth.mjs (ExternalAuth, owner identity), server/owner-session-store.mjs, public/login.js, docs/auth-v2.md | - | server.mjs; tests/{external-auth,auth-v2-server.integration,account-ui}.test.mjs |
+| OAuth / OIDC | server/oidc-auth.mjs (411 lines), integration/os/src/oidc-client.mjs (913 lines, relying party) | oauth4webapi 3.8.9 | server.mjs imports createOidcRelyingParty/OidcAuth; tests/oidc-auth.test.mjs |
 | Login / password | server/auth.mjs (bind safety, credential compare), server/auth-guard.mjs (rate-limit tiers), server/mobile-login.mjs, cli/mobile-login.mjs | - | server.mjs, server/{external-auth,automation-api,system-features}.mjs |
-| MFA / TOTP | via OIDC provider / external auth (amr handling in integration/os/src/oidc-client.mjs, public/login.js); no standalone TOTP module found | - | test/security-agent-sign-in.test.mjs |
-| Passkey / WebAuthn | server/passkey-auth.mjs (510 lines) | @simplewebauthn/server 14.2.0 | server.mjs; test/{passkey-auth-v3,passkey-owner-session}.test.mjs |
-| Device auth / pairing | server/pairing-qr.mjs, cli/pairing-qr.mjs, server/device-gate.mjs, docs/mobile-qr-pairing.md | - | test/{pairing-qr,cli-pairing-qr,pairing-flow.integration}.test.mjs |
-| Session | server/owner-session-store.mjs (327 lines), server/session-control.mjs, server/auth-audit.mjs | - | ExternalAuth; test/{owner-session-store,auth-availability,consolidation-auth-lifecycle}.test.mjs |
+| MFA / TOTP | via OIDC provider / external auth (amr handling in integration/os/src/oidc-client.mjs, public/login.js); no standalone TOTP module found | - | tests/security-agent-sign-in.test.mjs |
+| Passkey / WebAuthn | server/passkey-auth.mjs (510 lines) | @simplewebauthn/server 14.2.0 | server.mjs; tests/{passkey-auth-v3,passkey-owner-session}.test.mjs |
+| Device auth / pairing | server/pairing-qr.mjs, cli/pairing-qr.mjs, server/device-gate.mjs, docs/mobile-qr-pairing.md | - | tests/{pairing-qr,cli-pairing-qr,pairing-flow.integration}.test.mjs |
+| Session | server/owner-session-store.mjs (327 lines), server/session-control.mjs, server/auth-audit.mjs | - | ExternalAuth; tests/{owner-session-store,auth-availability,consolidation-auth-lifecycle}.test.mjs |
 | AuthZ / API keys (keep) | server/access-policy.mjs, server/agent-mode-policy.mjs, server/proxy-route-policy.mjs, server/multi-api.mjs (provider API keys) | - | server.mjs route guards |
 
-Existing tests: test/{auth,auth-guard,auth-audit,external-auth,oidc-auth,passkey-auth-v3,mobile-login,pairing-qr,owner-session-store,security-agent-sign-in}.test.mjs etc. (350 test files total in repo scan).
+Existing tests: tests/{auth,auth-guard,auth-audit,external-auth,oidc-auth,passkey-auth-v3,mobile-login,pairing-qr,owner-session-store,security-agent-sign-in}.test.mjs etc. (350 test files total in repo scan).
 
 ## Adapter added in this PR (additive, not wired)
 
@@ -45,7 +45,7 @@ Existing tests: test/{auth,auth-guard,auth-audit,external-auth,oidc-auth,passkey
   Issuer policy: loopback HTTP by default; HTTPS `*.ts.net` only with explicit
   Tailscale-Serve attestation flag (Funnel prohibited; hostname alone cannot
   prove Serve vs Funnel).
-- `test/devmoter-auth-adapter.test.mjs` — contract tests for the above.
+- `tests/devmoter-auth-adapter.test.mjs` — contract tests for the above.
 - This document.
 
 **Not done / unverified:** legacy authentication is intentionally untouched

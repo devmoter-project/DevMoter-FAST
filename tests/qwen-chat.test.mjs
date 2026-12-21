@@ -1,3 +1,4 @@
+import { isProcessGone } from "./helpers/process-gone.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
@@ -166,7 +167,7 @@ setTimeout(() => {}, 60000);`);
   assert.ok(Date.now() - began < 10_000);
   const pids = JSON.parse(await readFile(join(dir, "pids.json"), "utf8"));
   await new Promise(resolve => setTimeout(resolve, 200));
-  for (const pid of pids) assert.throws(() => process.kill(pid, 0), /ESRCH/, `pid ${pid} is gone`);
+  for (const pid of pids) assert.equal(isProcessGone(pid), true, `pid ${pid} is gone`);
 });
 
 test("a run past the wall-clock cap times out", async () => {

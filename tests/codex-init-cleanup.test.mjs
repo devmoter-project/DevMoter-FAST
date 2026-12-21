@@ -1,3 +1,4 @@
+import { isProcessGone } from "./helpers/process-gone.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -57,13 +58,7 @@ function createMockChild({ onInitialize, exitDelayMs = 0, ignoreSigterm = false 
 }
 
 function isPidAlive(pid) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    if (error?.code === "ESRCH") return false;
-    throw error;
-  }
+  return !isProcessGone(pid);
 }
 
 test("CodexBridge reaps child, listeners, and pending state when initialize returns an RPC error, then recovers on restart", async () => {

@@ -30,10 +30,11 @@ const ICON_REMOVE = '<svg viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11
 
 // The reference HTML provides a visual hierarchy, not runtime capability data.
 // Keep every launcher tied to a shipped/preview entry in the canonical registry.
+// Git, Agents, Knowledge and Browser are standalone products now, so Home no longer lists them.
 const HOME_ORDER: readonly AppId[] = [
-  "chat", "antigravity", "projects", "git", "agents", "knowledge", "prompts",
+  "chat", "antigravity", "projects", "prompts",
   "review", "sessions", "mission-control", "automation",
-  "developer-workflows", "browser"
+  "developer-workflows"
 ];
 
 const HOME_APPS: readonly AppDefinition[] = HOME_ORDER.map(id => {
@@ -350,7 +351,7 @@ export function mountHomeSurface(target: HTMLElement, options: HomeOptions) {
   };
 
   // Launch only allowlisted App Registry entries; Home never executes a shell command.
-  const quickIds: readonly AppId[] = ["chat", "projects", "agents", "review", "sessions"];
+  const quickIds: readonly AppId[] = ["chat", "projects", "review", "sessions"];
   for (const id of quickIds) {
     const app = APP_REGISTRY.find(candidate => candidate.id === id)!;
     const button = document.createElement("button");
@@ -384,8 +385,7 @@ export function mountHomeSurface(target: HTMLElement, options: HomeOptions) {
     button.title = desc;
     const state = app.availability === "preview" ? t("home.statePreview") : app.availability === "unavailable" ? t("home.stateUnavailable") : "";
     button.setAttribute("aria-label", state ? t("home.appStateAria", { title: homeLabel(app), state }) : homeLabel(app));
-    // Browser's preview remains partial, but now has a real Files & Preview destination.
-    if (state && app.id !== "browser") button.setAttribute("aria-disabled", "true");
+    if (state) button.setAttribute("aria-disabled", "true");
     if (app.availability === "unavailable") button.disabled = true;
     const icon = document.createElement("span");
     icon.className = "dm-home-card-icon";

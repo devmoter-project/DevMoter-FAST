@@ -21,7 +21,7 @@ A maintainer should be able to explain these flows without relying on generated 
 - `src/opencode.ts` — OpenCode session/event UI.
 - `src/codex.ts` — Codex thread/event UI.
 - `src/execution-state.ts` — shared execution-state vocabulary.
-- `test/` — executable examples of safety and compatibility expectations.
+- `tests/` — executable examples of safety and compatibility expectations.
 
 ## Before changing a boundary
 

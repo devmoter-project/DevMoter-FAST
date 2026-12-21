@@ -1,7 +1,7 @@
 import { catalogFor, validateProposal } from "./catalog.mjs";
 import { projectResult, sensitivePath } from "./projection.mjs";
 
-export function createDispatcher({ resolveProject, gitStatus, changedFiles, fileDiff, index, readMarkdown, diagnostics }) {
+export function createDispatcher({ resolveProject, index, readMarkdown, diagnostics }) {
   return async function dispatch(proposal, context, { signal, secrets = [] } = {}) {
     const validated = validateProposal(proposal, context, catalogFor(context));
     signal?.throwIfAborted();
@@ -13,20 +13,7 @@ export function createDispatcher({ resolveProject, gitStatus, changedFiles, file
     signal?.throwIfAborted();
     const { operationId, input } = validated;
     let type; let raw;
-    if (operationId === "git.inspect") {
-      type = "git";
-      const status = await gitStatus(project.path);
-      signal?.throwIfAborted();
-      const files = await changedFiles(project.path, { limit: input.maxFiles || 5, offset: 0 });
-      const diffs = [];
-      for (const file of files.files) {
-        // Stop cannot kill a running helper, but it MUST suppress every later helper call.
-        signal?.throwIfAborted();
-        if (sensitivePath(file.path)) { diffs.push({ path: file.path, diff: "[安全上、内容を除外]", excluded: true }); continue; }
-        diffs.push(await fileDiff(project.path, file.path, { scope: "all" }));
-      }
-      raw = { source: "project-git-helpers", status, files, diffs };
-    } else if (operationId === "project.search" || operationId === "project.map") {
+    if (operationId === "project.search" || operationId === "project.map") {
       type = operationId === "project.search" ? "search" : "map";
       const state = await index.status(project.id);
       signal?.throwIfAborted();
