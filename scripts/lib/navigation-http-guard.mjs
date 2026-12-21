@@ -5,6 +5,18 @@ import { createRequestGuard, isStaticRequest } from "./navigation-request-guard.
 export async function installNavigationHttpGuard(context, options) {
   const requests = [], external = [], violations = [];
   const inspect = createRequestGuard(options);
+  // WebKit does not hand Blob/File bodies to request interception, so the guard would see
+  // an empty upload and reject it. Send the same bytes as an ArrayBuffer, which every engine
+  // exposes. A body that still cannot be read stays empty and is still rejected.
+  await context.addInitScript(() => {
+    const nativeFetch = window.fetch;
+    window.fetch = async function (input, init) {
+      if (!(init?.body instanceof Blob)) return nativeFetch.call(this, input, init);
+      const headers = new Headers(init.headers);
+      if (init.body.type && !headers.has("content-type")) headers.set("content-type", init.body.type);
+      return nativeFetch.call(this, input, { ...init, headers, body: await init.body.arrayBuffer() });
+    };
+  });
   await context.route("**/*", async route => {
     const request = route.request();
     const url = new URL(request.url());
