@@ -180,7 +180,6 @@ export function mountAdvancedTools() {
     "</div>" +
     `<div class="adv-panel hidden" id="adv-panel-preview" role="tabpanel" aria-labelledby="adv-tab-preview" data-adv-panel="preview" hidden>` +
     `<section class="adv-section"><h3>${escapeHtml(t("advanced.livePreviewHeading"))}</h3><div class="adv-row"><input data-preview-port inputmode="numeric" placeholder="3000"/><button type="button" data-preview-start>${escapeHtml(t("advanced.startRestartBtn"))}</button><button type="button" data-preview-stop>${escapeHtml(t("advanced.stopBtn"))}</button></div><div class="adv-status" data-live-status></div><iframe class="adv-frame hidden" data-live-frame sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe></section>` +
-    `<section class="adv-section"><h3>${escapeHtml(t("advanced.browserAutoHeading"))}</h3><div class="adv-status">${escapeHtml(t("advanced.browserAutoPolicyNote"))}</div><div class="adv-row"><button type="button" data-agent-browser-start>${escapeHtml(t("advanced.startBrowserBtn"))}</button><button type="button" data-agent-browser-inspect>${escapeHtml(t("advanced.inspectDomBtn"))}</button><button type="button" data-agent-browser-stop>${escapeHtml(t("advanced.stopBtn"))}</button></div><div class="adv-status" data-agent-browser-status>${escapeHtml(t("advanced.checking"))}</div><pre class="adv-code hidden" data-agent-browser-result></pre></section>` +
     "</div>" +
     `<div class="adv-panel hidden" id="adv-panel-models" role="tabpanel" aria-labelledby="adv-tab-models" data-adv-panel="models" hidden>` +
     `<section class="adv-section"><h3>${escapeHtml(t("advanced.modelsHeading"))}</h3><div class="adv-checks"><label><input type="checkbox" data-cap="vision"/>${escapeHtml(t("advanced.capVision"))}</label><label><input type="checkbox" data-cap="tools"/>${escapeHtml(t("advanced.capTools"))}</label><label><input type="checkbox" data-cap="reasoning"/>${escapeHtml(t("advanced.capReasoning"))}</label></div><select data-model></select><div class="adv-row"><input data-model-prompt placeholder="${escapeHtml(t("advanced.modelPromptPlaceholder"))}"/><button type="button" data-model-run>${escapeHtml(t("advanced.runBtn"))}</button></div><div class="adv-status" data-model-status></div><pre class="adv-code hidden" data-model-result></pre></section>` +
@@ -210,8 +209,6 @@ export function mountAdvancedTools() {
   const modelStatus = q<HTMLElement>("[data-model-status]");
   const liveStatus = q<HTMLElement>("[data-live-status]");
   const liveFrame = q<HTMLIFrameElement>("[data-live-frame]");
-  const agentBrowserStatus = q<HTMLElement>("[data-agent-browser-status]");
-  const agentBrowserResult = q<HTMLPreElement>("[data-agent-browser-result]");
   let models: Model[] = [];
   let currentBrowserPath = "";
   let currentBrowserParent: string | null = null;
@@ -409,7 +406,7 @@ export function mountAdvancedTools() {
           : t("advanced.registerProjectFirst")
       );
       if (projectSelect.value) {
-        await Promise.all([loadArtifacts(), loadLivePreview(), loadFileBrowser(""), loadAgentBrowser()]);
+        await Promise.all([loadArtifacts(), loadLivePreview(), loadFileBrowser("")]);
       } else {
         browserUpBtn.disabled = true;
       }
@@ -534,89 +531,6 @@ export function mountAdvancedTools() {
       liveFrame.classList.remove("hidden");
     } catch (error) {
       setStatus(liveStatus, formatAdvError(error), true);
-    }
-  }
-
-  async function loadAgentBrowser() {
-    if (!projectId()) {
-      setStatus(agentBrowserStatus, t("advanced.selectProjectFirst"));
-      return;
-    }
-    try {
-      const data = await api<{
-        capability: { enabled: boolean; available: boolean; binary?: string | null; version?: string | null };
-        session: null | { active: boolean; sandboxed: boolean; startedAt: number };
-      }>("/api/advanced/browser?projectId=" + encodeURIComponent(projectId()));
-      const capability = data.capability;
-      const session = data.session;
-      if (!capability.enabled) {
-        setStatus(agentBrowserStatus, t("advanced.browserDisabled"));
-      } else if (!capability.available) {
-        setStatus(agentBrowserStatus, t("advanced.browserMissingBinary"), true);
-      } else if (session?.active) {
-        setStatus(agentBrowserStatus, t("advanced.browserActiveStatus", {
-          binary: capability.binary || t("advanced.browserDefaultName"),
-          sandbox: session.sandboxed ? t("advanced.browserModeSandbox") : t("advanced.browserModeUnsandboxed")
-        }));
-      } else {
-        setStatus(agentBrowserStatus, t("advanced.browserReadyStatus", {
-          binary: capability.binary || t("advanced.browserDefaultName")
-        }));
-      }
-    } catch (error) {
-      setStatus(agentBrowserStatus, formatAdvError(error), true);
-    }
-  }
-
-  async function startAgentBrowser() {
-    if (!projectId()) return;
-    agentBrowserResult.classList.add("hidden");
-    try {
-      const data = await api<{ session: { active: boolean; sandboxed: boolean } }>(
-        "/api/advanced/browser/start",
-        { method: "POST", body: JSON.stringify({ projectId: projectId() }) }
-      );
-      setStatus(agentBrowserStatus, t("advanced.browserStartedStatus", {
-        sandbox: data.session.sandboxed ? t("advanced.browserSandboxed") : t("advanced.browserPreferredFallback")
-      }));
-      await loadAgentBrowser();
-    } catch (error) {
-      setStatus(agentBrowserStatus, formatAdvError(error), true);
-    }
-  }
-
-  async function inspectAgentBrowser() {
-    if (!projectId()) return;
-    agentBrowserResult.classList.remove("hidden");
-    agentBrowserResult.textContent = t("advanced.inspectingPreview");
-    try {
-      const data = await api<{ inspection: { content: string; truncated: boolean; sandboxed: boolean } }>(
-        "/api/advanced/browser/inspect",
-        { method: "POST", body: JSON.stringify({ projectId: projectId() }) }
-      );
-      agentBrowserResult.textContent = data.inspection.content +
-        (data.inspection.truncated ? t("advanced.domTruncated") : "");
-      setStatus(agentBrowserStatus, t("advanced.inspectionComplete", {
-        sandbox: data.inspection.sandboxed ? t("advanced.browserSandboxed") : t("advanced.browserPreferredMode")
-      }));
-    } catch (error) {
-      agentBrowserResult.textContent = formatAdvError(error);
-      setStatus(agentBrowserStatus, agentBrowserResult.textContent, true);
-    }
-  }
-
-  async function stopAgentBrowser() {
-    if (!projectId()) return;
-    try {
-      await api("/api/advanced/browser/stop", {
-        method: "POST",
-        body: JSON.stringify({ projectId: projectId() })
-      });
-      agentBrowserResult.classList.add("hidden");
-      setStatus(agentBrowserStatus, t("advanced.stopped"));
-      await loadAgentBrowser();
-    } catch (error) {
-      setStatus(agentBrowserStatus, formatAdvError(error), true);
     }
   }
 
@@ -812,7 +726,7 @@ export function mountAdvancedTools() {
     clearPreview(previewBox);
     clearPreview(artifactPreviewBox);
     browserUpBtn.disabled = true;
-    void Promise.all([loadArtifacts(), loadLivePreview(), loadFileBrowser(""), loadAgentBrowser()]);
+    void Promise.all([loadArtifacts(), loadLivePreview(), loadFileBrowser("")]);
   });
   q<HTMLButtonElement>("[data-browser-refresh]").addEventListener("click", () => void loadFileBrowser());
   browserUpBtn.addEventListener("click", () => {
@@ -877,9 +791,6 @@ export function mountAdvancedTools() {
     await api("/api/projects/" + encodeURIComponent(projectId()) + "/web-preview", { method: "DELETE" });
     await loadLivePreview();
   });
-  q<HTMLButtonElement>("[data-agent-browser-start]").addEventListener("click", () => void startAgentBrowser());
-  q<HTMLButtonElement>("[data-agent-browser-inspect]").addEventListener("click", () => void inspectAgentBrowser());
-  q<HTMLButtonElement>("[data-agent-browser-stop]").addEventListener("click", () => void stopAgentBrowser());
   drawer.querySelectorAll<HTMLInputElement>("[data-cap]").forEach(input =>
     input.addEventListener("change", refreshModelOptions)
   );

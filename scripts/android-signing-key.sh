@@ -2,7 +2,7 @@
 # Creates the persistent Android release signing key once and stores it as
 # GitHub Actions secrets. Run on the owner's own machine (needs keytool, gh, openssl).
 set -euo pipefail
-REPO="${1:-syr4wpywkk-collab/DevMoter-FAST}"
+REPO="${1:-devmoter-project/DevMoter-FAST}"
 OUT="${DEVMOTER_ANDROID_KEY_DIR:-$HOME/.devmoter/android-signing}"
 KEYSTORE="$OUT/devmoter-release.p12"
 ALIAS="devmoter-release"

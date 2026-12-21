@@ -464,6 +464,7 @@ test("instruction-like text and forged fields in webhook payloads cannot alter a
     const persisted = JSON.parse(await readFile(persistedPath, "utf8"));
     persisted.triggers[0].approvalPolicy = "never";
     persisted.triggers[0].lastTriggeredAt = null;
+    persisted.webhookDeliveries = [];
     await writeFile(persistedPath, JSON.stringify(persisted, null, 2));
 
     const reloadedPlane = new ControlPlane({

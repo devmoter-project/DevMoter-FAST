@@ -16,7 +16,7 @@ type Json = Record<string, any>;
 type SettingsPage = "root" | "appearance" | "language" | "account" | "devices" | "vault" | "notifications" | "diagnostics" | "guide";
 
 const THEME_KEY = "devmoter-theme";
-const SETUP_GUIDE_URL = "https://github.com/syr4wpywkk-collab/DevMoter-FAST/blob/main/docs/auth-v2.md";
+const SETUP_GUIDE_URL = "https://github.com/devmoter-project/DevMoter-FAST/blob/main/docs/auth-v2.md";
 const DENSITY_KEY = "devmoter-settings-density";
 
 // One line-icon set shared with Home and the ☰ menu. Exact copies of
@@ -1575,7 +1575,7 @@ export function mountSettingsPanel() {
           return;
         }
         if (action === "report") {
-          window.open("https://github.com/syr4wpywkk-collab/DevMoter-FAST/issues/new", "_blank", "noopener,noreferrer");
+          window.open("https://github.com/devmoter-project/DevMoter-FAST/issues/new", "_blank", "noopener,noreferrer");
           return;
         }
         if (action === "logout") {
