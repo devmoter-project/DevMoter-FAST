@@ -4,14 +4,14 @@ import { parseProposal, planOperation, explainResult } from "../server/tools-ai/
 import { runMultiApiChat } from "../server/multi-api.mjs";
 const context = { project: { id: "p1" }, permissions: ["project-read", "host-observation"], planner: { providerId: "p", model: "m" } };
 test("planner accepts only strict JSON, known available operation and validated inputs", () => {
-  assert.equal(parseProposal('{"operationId":"git.inspect","input":{}}', context).operationId, "git.inspect");
+  assert.equal(parseProposal('{"operationId":"project.map","input":{}}', context).operationId, "project.map");
   for (const raw of ['```json\n{}\n```', '{broken', '{"operationId":"shell","input":{}}', '{"operationId":"doc.read","input":{"path":"../a.md"}}']) assert.throws(() => parseProposal(raw, context));
-  assert.throws(() => parseProposal('{"operationId":"git.inspect","input":{}}', { ...context, project: null }), /unavailable/);
+  assert.throws(() => parseProposal('{"operationId":"project.map","input":{}}', { ...context, project: null }), /unavailable/);
 });
 test("provider missing and planner Stop never dispatch a late proposal", async () => {
   await assert.rejects(planOperation({ chat: () => { throw new Error("not called"); }, goal: "x", context: { ...context, planner: null } }), /Configure/);
   const controller = new AbortController();
-  await assert.rejects(planOperation({ chat: async () => { controller.abort(); return '{"operationId":"git.inspect","input":{}}'; }, goal: "x", context, signal: controller.signal }), /abort/i);
+  await assert.rejects(planOperation({ chat: async () => { controller.abort(); return '{"operationId":"project.map","input":{}}'; }, goal: "x", context, signal: controller.signal }), /abort/i);
 });
 test("explanation cannot cite invented facts or supply generated HTML/text", async () => {
   const result = { facts: [{ id: "f0", text: "changed files: 1" }] };

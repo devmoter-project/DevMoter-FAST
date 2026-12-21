@@ -254,24 +254,10 @@ test("server requires auth and exact Origin for mutations", async () => {
     const terminalSessions = await fetch(`${origin}/api/terminal/sessions`, {
       headers: { authorization, cookie: elevatedCookie }
     });
-    assert.equal(terminalSessions.status, 200);
-    assert.deepEqual((await terminalSessions.json()).sessions, []);
-    const knowledgeUntrusted = await fetch(`${origin}/api/knowledge/notes`, { headers: { authorization } });
-    assert.equal(knowledgeUntrusted.status, 401);
-    const knowledgeCreated = await fetch(`${origin}/api/knowledge/notes`, {
-      method: "POST",
-      headers: { authorization, cookie: deviceCookie, origin, "content-type": "application/json", "x-pocket-operation-id": "knowledge-create-test" },
-      body: JSON.stringify({ title: "Auth boundary", content: "private note" })
-    });
-    assert.equal(knowledgeCreated.status, 201);
-    const knowledgeNote = (await knowledgeCreated.json()).note;
-    const knowledgeRead = await fetch(`${origin}/api/knowledge/notes/${encodeURIComponent(knowledgeNote.id)}`, { headers: { authorization, cookie: deviceCookie } });
-    assert.equal(knowledgeRead.status, 200);
-    assert.equal((await knowledgeRead.json()).note.content, "private note");
-    const knowledgeDeleted = await fetch(`${origin}/api/knowledge/notes/${encodeURIComponent(knowledgeNote.id)}`, {
-      method: "DELETE", headers: { authorization, cookie: elevatedCookie, origin, "x-pocket-operation-id": "knowledge-delete-test" }
-    });
-    assert.equal(knowledgeDeleted.status, 200);
+    // Terminal moved to DevMoter-Terminal; the elevated policy still guards the old path.
+    assert.ok(![401, 403].includes(terminalSessions.status));
+    const knowledgeMoved = await fetch(`${origin}/api/knowledge/notes`, { headers: { authorization, cookie: deviceCookie } });
+    assert.equal(knowledgeMoved.status, 410);
 
     const templatesUntrusted = await fetch(`${origin}/api/prompt-templates`, { headers: { authorization } });
     assert.equal(templatesUntrusted.status, 401);
@@ -337,7 +323,7 @@ test("server requires auth and exact Origin for mutations", async () => {
       },
       body: "{}"
     });
-    assert.equal(terminalClaimSameOrigin.status, 404);
+    assert.ok(![401, 403].includes(terminalClaimSameOrigin.status), "same-origin elevated requests pass the access policy");
 
     const revokeTrustedDevice = await fetch(`${origin}/api/devices/${encodeURIComponent(devicePayload.device.id)}`, {
       method: "DELETE",
@@ -396,7 +382,8 @@ test("server requires auth and exact Origin for mutations", async () => {
         backend: "opencode"
       })
     });
-    assert.equal(automationMutationSameOrigin.status, 404);
+    assert.equal(automationMutationSameOrigin.status, 403, "a Basic password alone cannot start an agent task");
+    assert.equal((await automationMutationSameOrigin.json()).error, "device-required");
 
     const upload = await fetch(`${origin}/api/codex/upload`, {
       method: "POST",

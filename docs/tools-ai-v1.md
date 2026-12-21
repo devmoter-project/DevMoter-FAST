@@ -41,16 +41,16 @@ Toolsを開き、対象Projectと設定済みAPI Chat provider / modelを選ぶ�
 ## 2. Operation catalog
 
 catalog version: `tools-ai-read-v1`。app registryから分離し、サーバーが所有する。
-公開するoperation IDは以下の5つだけ。availabilityは選択済みProjectとサーバーが与えたpermissionから計算し、plannerにはsupportedな操作だけを渡す。
+公開するoperation IDは以下の4つだけ。availabilityは選択済みProjectとサーバーが与えたpermissionから計算し、plannerにはsupportedな操作だけを渡す。
 
 | ID | input | output | scope / permission | cancellation |
 | --- | --- | --- | --- | --- |
-| `git.inspect` | `{maxFiles?: integer 1..10}`、既定5 | `git` | registered-project / project-read。固定Git helperのみ | non-cancellable |
 | `project.search` | `{query: string 1..200, limit?: integer 1..20}`、既定10 | `search` | registered-project / project-read。保存済みindexのみ | non-cancellable |
 | `project.map` | `{}` | `map` | registered-project / project-read。保存済みindexのみ | non-cancellable |
 | `doc.read` | `{path: string 1..300}`、相対`.md`のみ | `document` | registered-project / project-read。既存realpath境界検証 | non-cancellable |
 | `diagnostics.read` | `{}` | `diagnostics` | authenticated-local-host / host-observation。`bounded-exec-read` | non-cancellable |
 
+Git確認（旧`git.inspect`）は`DevMoter-Git`へ移管したため提供しない。
 Projectがなければ診断のみsupportedになる。diagnosticsは既存の固定version/health観測を呼び、任意commandの入力も権限も追加しない。
 index未構築はunavailableの実結果を返す。search/mapの`builtAt`を保存・表示し、「現在のファイル状態は未確認」と明記する。rebuildを呼ぶ経路はない。
 
@@ -64,7 +64,7 @@ index未構築はunavailableの実結果を返す。search/mapの`builtAt`を保
   "required": ["operationId", "input"],
   "additionalProperties": false,
   "properties": {
-    "operationId": { "enum": ["git.inspect", "project.search", "project.map", "doc.read", "diagnostics.read"] },
+    "operationId": { "enum": ["project.search", "project.map", "doc.read", "diagnostics.read"] },
     "input": { "type": "object" },
     "reason": { "type": "string", "maxLength": 500 }
   }
