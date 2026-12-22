@@ -49,6 +49,8 @@ import { createSafetyService } from "./server/safety.mjs";
 import { createSystemFeatures, deviceSessionCookie } from "./server/system-features.mjs";
 import { createMobileLoginHandler, configuredMobileOrigin } from "./server/mobile-login.mjs";
 import { createAuthAudit } from "./server/auth-audit.mjs";
+import { createFastSecurityAgentBridge, fastSecurityAgentConfigFromEnv } from "./server/security-agent-bridge.mjs";
+import { backgroundOperation, createSecurityEnforcement, requestOperation, rpcOperation } from "./server/security-agent-enforcement.mjs";
 import { createHostAdapter } from "./server/host/adapters.mjs";
 import { createAutomationApi, AUTOMATION_API_VERSION } from "./server/automation-api.mjs";
 import { createAttachmentQuotaManager, createUploadConcurrencyLimiter, readAttachmentQuotaConfig, resolveAttachmentPrincipal } from "./server/attachment-quota.mjs";
@@ -339,6 +341,20 @@ const passkeys = new PasskeyAuth({
   ownerAuthorized: async req => { try { await requireOwner(req); return true; } catch { return false; } }
 });
 let userAutomation = null;
+const securityEnforcement = createSecurityEnforcement(createFastSecurityAgentBridge(fastSecurityAgentConfigFromEnv(process.env)));
+
+/** Answers the request and returns false when Security Agent does not allow `operation`. */
+async function securityAllows(res, operation) {
+  try {
+    await securityEnforcement.require(operation);
+    return true;
+  } catch (error) {
+    console.warn("Security Agent refused an operation", redactLog(`${error.code || "error"}: ${error.reason || ""}`));
+    json(res, error.status || 503, { error: errorMessage(error), code: error.code || "security_agent_unavailable" });
+    return false;
+  }
+}
+
 const controlPlane = new ControlPlane({
   configDir: PROJECT_CONFIG_DIR,
   executeTask: executeControlTask,
@@ -376,10 +392,14 @@ const devWorkflows = createDevWorkflowService({
   configDir: PROJECT_CONFIG_DIR
 });
 userAutomation = createUserAutomationService({
+  authorizeHook: () => securityEnforcement.require(backgroundOperation("hook")),
   configDir: PROJECT_CONFIG_DIR,
   resolveProject: getProjectById,
   executeTask: executeControlTask,
-  runVerification: (projectId, options) => devWorkflows.runVerification(projectId, options)
+  runVerification: async (projectId, options) => {
+    await securityEnforcement.require(backgroundOperation("verification"));
+    return devWorkflows.runVerification(projectId, options);
+  }
 });
 const SAFETY_PERMISSION_FILE = join(PROJECT_CONFIG_DIR, "remembered-approvals.json");
 const PROJECT_INDEX_DIR = join(HOME_DIR, ".local", "state", "opencode-pocket", "project-indexes");
@@ -1167,6 +1187,7 @@ async function inspectControlSession(backend, sessionId, { wake = false } = {}) 
 }
 
 async function dispatchControlQueued(backend, sessionId, text) {
+  await securityEnforcement.require(backgroundOperation("queue"));
   assertExternalBackendExecutionAllowed(backend);
   if (backend === "codex") {
     await codex.request("turn/start", {
@@ -1437,6 +1458,8 @@ function waitForCodexTurn(threadId, turnId, context = {}) {
 }
 
 async function executeControlTask(definition, context = {}) {
+  // Before the hooks: schedules, triggers and webhooks do not pass the request check.
+  await securityEnforcement.require(backgroundOperation(String(context?.kind || "task")));
   const hookPayload = {
     projectId: String(definition?.projectId || ""),
     backend: String(definition?.backend || "codex"),
@@ -3083,6 +3106,8 @@ async function codexRpc(req, res) {
       return;
     }
 
+    if (!await securityAllows(res, rpcOperation("codex", method))) return;
+
     const authorityOverride = codexRpcAuthorityOverride(method, params);
     if (authorityOverride === "cwd") {
       json(res, 400, { error: "Codex cwd must be selected by registered project id" });
@@ -3402,6 +3427,7 @@ async function devinRpc(req, res) {
       json(res, 400, { error: check.error });
       return;
     }
+    if (!await securityAllows(res, rpcOperation("devin", method))) return;
 
     const result = await devin.request(
       method,
@@ -4033,6 +4059,7 @@ const server = http.createServer(async (req, res) => {
         return;
       }
     }
+    if (!await securityAllows(res, requestOperation(req.method, url.pathname))) return;
 
     if (url.pathname.startsWith("/api/tools-ai/")) {
       try {
