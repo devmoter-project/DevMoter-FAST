@@ -441,11 +441,15 @@ export function createSessionControl({ homeDir, inspectSession, dispatchQueued, 
               target.queue = target.queue.filter(item => item.id !== next.id);
               addEvent(target, { sessionKey, type: "queue", detail: "Dispatched queued follow-up" });
               dirty = true;
-            } catch {
+            } catch (error) {
               // The backend may have accepted the message before losing the response.
               // Fail closed: user must explicitly inspect the run before attempting a retry.
               next.status = "needs-review";
-              addEvent(target, { sessionKey, type: "queue", detail: "Dispatch unconfirmed; manual review required before retry" });
+              // A Security Agent refusal comes before anything is sent, so say why.
+              const detail = String(error?.code || "").startsWith("security_agent_")
+                ? `Not sent: ${error.message}`
+                : "Dispatch unconfirmed; manual review required before retry";
+              addEvent(target, { sessionKey, type: "queue", detail });
               dirty = true;
             }
           }

@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript-legacy";
 import { classifyProxyRoute, listWriteRoutePatterns, PROXY_ROUTE_TABLE } from "../server/proxy-route-policy.mjs";
 import { isAdapterOwnedRoute } from "../server/agent-mode-policy.mjs";
+import "./helpers/security-agent.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 

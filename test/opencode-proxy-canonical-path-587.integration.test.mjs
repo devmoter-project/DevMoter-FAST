@@ -8,6 +8,7 @@ import { createServer as createNetServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import "./helpers/security-agent.mjs";
 
 // Issue #587: the OpenCode proxy must validate, classify, and forward ONE
 // canonical (decoded, normalized) path. Encoded routes must behave exactly

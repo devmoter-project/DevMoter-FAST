@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { createProjectIndex } from "../server/project-index.mjs";
+import "./helpers/security-agent.mjs";
 const exec = promisify(execFile);
 const listen = async server => { server.listen(0, "127.0.0.1"); await once(server, "listening"); return server.address().port; };
 const repoRoot = new URL("..", import.meta.url).pathname;

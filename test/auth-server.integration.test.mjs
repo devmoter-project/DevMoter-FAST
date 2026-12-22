@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createLocalFixtureOwnerCookie } from "./helpers/local-owner-session.mjs";
+import "./helpers/security-agent.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const password = "integration-auth-password-1234";

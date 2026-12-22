@@ -19,6 +19,7 @@ import {
   readBoundedBody,
   resolveOpenCodeRouteBodyLimit
 } from "../server/relay-request-limits.mjs";
+import "./helpers/security-agent.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 

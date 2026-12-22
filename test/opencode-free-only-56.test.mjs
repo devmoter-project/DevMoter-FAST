@@ -15,6 +15,7 @@ import {
   OpenCodeFreeOnlyError,
   parseFreeOnlyEnv
 } from "../server/opencode-free-only.mjs";
+import "./helpers/security-agent.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 

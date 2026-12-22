@@ -285,6 +285,28 @@ Security / integration audit 仍在持续。Experimental surface 可能发生变
 
 请把 `main` 当作 development branch，而不是 hardened public service。
 
+## 连接 Security Agent（必需）
+
+FAST 在更改或运行任何内容之前，都需要 DevMoter Security Agent 的许可。未连接时，更改和运行会以 `security_agent_not_connected` 被拒绝，包括定时任务、GitHub 事件、autopilot、排队消息、自动化验证和钩子。登录、查看、停止和取消仍可使用。从早期版本更新并单独使用 FAST 时也需要连接。
+
+1. 启动 `devmoter-security serve`（`127.0.0.1:8801`）。
+2. 使用带双重验证的 owner 账号登录 `http://127.0.0.1:8801/console`，在 *Service connections* 中对 **FAST** 点击 *Connect*。连接默认 90 天有效，过期后请重新连接并重启 FAST。
+3. 使用以下设置启动 FAST：
+
+```bash
+DEVMOTER_SECURITY_AGENT_URL=http://127.0.0.1:8801 \
+DEVMOTER_FAST_SECURITY_AGENT_TOKEN_FILE="$HOME/.devmoter/security/connections/fast.token" \
+bash scripts/start-pocket.sh
+```
+
+使用 systemd 时，通过 `systemctl --user edit devmoter-fast.service` 添加以下内容，然后运行 `systemctl --user restart devmoter-fast.service`。
+
+```ini
+[Service]
+Environment=DEVMOTER_SECURITY_AGENT_URL=http://127.0.0.1:8801
+Environment=DEVMOTER_FAST_SECURITY_AGENT_TOKEN_FILE=%h/.devmoter/security/connections/fast.token
+```
+
 ## 最快启动
 
 ### 要求

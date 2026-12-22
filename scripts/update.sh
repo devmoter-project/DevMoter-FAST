@@ -44,3 +44,4 @@ npm test
 trap - ERR
 echo "Updated successfully to $(git rev-parse HEAD)."
 echo "User config/state under ~/.config/opencode-pocket was not modified."
+echo "FAST needs DevMoter Security Agent for changes and runs. If it is not connected yet, see 'Connect to Security Agent' in README.md."

@@ -209,6 +209,28 @@ DevMoterは、公開multi-tenant hostingではなく、**単一所有者のプ�
 
 これらはリスクを抑えるための境界であり、インターネットへ公開してよいことを意味しません。リモート利用前に [SECURITY.md](./SECURITY.md) と [THREAT_MODEL.md](./THREAT_MODEL.md) を確認してください。
 
+## Security Agent への接続（必須）
+
+FAST が何かを変更・実行する前に、DevMoter Security Agent の許可が必要です。未接続の場合、変更と実行は `security_agent_not_connected` で拒否されます。予約実行、GitHub 通知、autopilot、順番待ちの送信、自動化の検証、フックも同じです。ログイン、閲覧、停止と取り消しは未接続でも使えます。以前の版から更新して単体で使っている場合も、この接続が必要です。
+
+1. `devmoter-security serve` を起動します（`127.0.0.1:8801`）。
+2. `http://127.0.0.1:8801/console` に二要素認証つきの owner でサインインし、*Service connections* で **FAST** の *Connect* を押します。接続の有効期限は初期値で 90 日です。切れたら接続し直して FAST を再起動します。
+3. 次の設定を付けて FAST を起動します。
+
+```bash
+DEVMOTER_SECURITY_AGENT_URL=http://127.0.0.1:8801 \
+DEVMOTER_FAST_SECURITY_AGENT_TOKEN_FILE="$HOME/.devmoter/security/connections/fast.token" \
+bash scripts/start-pocket.sh
+```
+
+systemd を使う場合は `systemctl --user edit devmoter-fast.service` で次を追加し、`systemctl --user restart devmoter-fast.service` を実行します。
+
+```ini
+[Service]
+Environment=DEVMOTER_SECURITY_AGENT_URL=http://127.0.0.1:8801
+Environment=DEVMOTER_FAST_SECURITY_AGENT_TOKEN_FILE=%h/.devmoter/security/connections/fast.token
+```
+
 ## インストール
 
 ### 必要環境

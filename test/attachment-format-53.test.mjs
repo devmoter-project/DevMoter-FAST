@@ -13,6 +13,7 @@ import {
   verifyUploadAttachment
 } from "../server/attachment-format.mjs";
 import { createMultiApiAttachmentStore } from "../server/multi-api-attachments.mjs";
+import "./helpers/security-agent.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const password = "attachment-format-test-password-1234";

@@ -13,6 +13,7 @@ import {
   readAttachmentQuotaConfig,
   resolveAttachmentPrincipal
 } from "../server/attachment-quota.mjs";
+import "./helpers/security-agent.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const password = "attachment-quota-test-password-52";

@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readFileSync } from "node:fs";
 import { assertNoFollowSupported, writeFileNoFollow } from "../server/safe-file.mjs";
+import "./helpers/security-agent.mjs";
 
 test("writeFileNoFollow creates and overwrites a regular file", async t => {
   const dir = await mkdtemp(join(tmpdir(), "md-nofollow-"));

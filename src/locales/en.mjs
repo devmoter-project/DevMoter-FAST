@@ -160,7 +160,7 @@ export const en = {
   "sessionExpiry.dismiss": "Dismiss",
   "errors.server.rateLimited": "Too many authentication attempts. Try again later.",
   "errors.server.trustedDeviceRequired": "Trusted device registration is required.",
-  "errors.server.securityAgentNotConnected": "FAST is not connected to Security Agent. Connect FAST in the Security Agent console, then restart FAST.",
+  "errors.server.securityAgentNotConnected": "FAST is not connected to Security Agent. Connect FAST in the Security Agent console, set the FAST connection settings (see README), then restart FAST.",
   "errors.server.securityAgentUnavailable": "Security Agent did not answer, so nothing was done. Check that Security Agent is running.",
   "errors.server.securityAgentDenied": "Security Agent did not allow this operation.",
   "errors.server.trustedDeviceRevoked": "This trusted device has been revoked.",

@@ -9,6 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isHostExecutionMutation } from "../server/access-policy.mjs";
 import { hostVerificationEnv, verificationExecutionPlan } from "../server/verification-sandbox.mjs";
+import "./helpers/security-agent.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const password = "host-execution-gate-password";

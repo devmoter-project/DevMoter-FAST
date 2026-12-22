@@ -160,7 +160,7 @@ export const ja = {
   "sessionExpiry.dismiss": "閉じる",
   "errors.server.rateLimited": "認証の試行回数が上限に達しました。しばらくしてからもう一度お試しください。",
   "errors.server.trustedDeviceRequired": "信頼済み端末の登録が必要です。",
-  "errors.server.securityAgentNotConnected": "FAST が Security Agent に接続されていません。Security Agent の画面で FAST を接続し、FAST を再起動してください。",
+  "errors.server.securityAgentNotConnected": "FAST が Security Agent に接続されていません。Security Agent の画面で FAST を接続し、接続設定（README 参照）をしてから FAST を再起動してください。",
   "errors.server.securityAgentUnavailable": "Security Agent に確認できないため、操作を中止しました。Security Agent が起動しているか確認してください。",
   "errors.server.securityAgentDenied": "Security Agent がこの操作を許可しませんでした。",
   "errors.server.trustedDeviceRevoked": "この信頼済み端末は失効しています。",

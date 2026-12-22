@@ -17,6 +17,7 @@ import {
   readEnvCliMemoryConfig,
   readProcessRssBytes
 } from "../server/cli-memory-mode.mjs";
+import "./helpers/security-agent.mjs";
 
 function fakeCodexProcess() {
   const child = new EventEmitter();

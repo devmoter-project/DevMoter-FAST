@@ -160,7 +160,7 @@ export const zhHant = {
   "sessionExpiry.dismiss": "關閉",
   "errors.server.rateLimited": "驗證嘗試次數過多，請稍後再試。",
   "errors.server.trustedDeviceRequired": "需要註冊受信任裝置。",
-  "errors.server.securityAgentNotConnected": "FAST 尚未連線到 Security Agent。請在 Security Agent 主控台中連線 FAST，然後重新啟動 FAST。",
+  "errors.server.securityAgentNotConnected": "FAST 尚未連線到 Security Agent。請在 Security Agent 主控台中連線 FAST，完成連線設定（見 README），然後重新啟動 FAST。",
   "errors.server.securityAgentUnavailable": "無法向 Security Agent 確認，操作已中止。請檢查 Security Agent 是否正在執行。",
   "errors.server.securityAgentDenied": "Security Agent 不允許此操作。",
   "errors.server.trustedDeviceRevoked": "此受信任裝置已被撤銷。",
