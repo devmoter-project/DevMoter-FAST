@@ -17,6 +17,7 @@ import * as sheetHeader from "../src/sheet-header.mjs";
 import { createSystemFeatures } from "../server/system-features.mjs";
 import { describeHealthFetch, formatBuildId, formatNodeVersion } from "../src/diagnostics-format.mjs";
 import { createLocalFixtureOwnerCookie } from "./helpers/local-owner-session.mjs";
+import "./helpers/security-agent.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const password = "pairing-flow-integration-password-1234";

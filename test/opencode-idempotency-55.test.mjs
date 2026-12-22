@@ -17,6 +17,7 @@ import {
 } from "../server/opencode-idempotency.mjs";
 import { ExternalAuth } from "../server/external-auth.mjs";
 import { DevMoterClient } from "../sdk/index.mjs";
+import "./helpers/security-agent.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 

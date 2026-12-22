@@ -24,6 +24,7 @@ import { PassThrough } from "node:stream";
 import { CodexBridge } from "../server/codex-bridge.mjs";
 import { assertCliReady, cliLaunchErrorFromSpawn } from "../server/cli-launch.mjs";
 import { createLocalFixtureOwnerCookie } from "./helpers/local-owner-session.mjs";
+import "./helpers/security-agent.mjs";
 
 const source = await readFile(new URL("../src/codex.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {

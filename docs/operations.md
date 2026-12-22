@@ -38,6 +38,10 @@ On a checkout that predates the command, run it once from the checkout:
 git fetch origin && bash <(git show origin/main:scripts/devmoter-up.sh)
 ```
 
+## Security Agent connection (required)
+
+FAST refuses every change and run until it is connected to DevMoter Security Agent. After updating an earlier standalone FAST, follow [Connect to Security Agent](../README.md#connect-to-security-agent-required) once.
+
 ## Safe update
 
 Updates are explicit:

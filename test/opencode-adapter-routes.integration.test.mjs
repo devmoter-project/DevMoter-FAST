@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import "./helpers/security-agent.mjs";
 
 // The browser speaks one DevMoter shape to /api/opencode/session/…; the server
 // translates it to the running OpenCode generation. A fake OpenCode records

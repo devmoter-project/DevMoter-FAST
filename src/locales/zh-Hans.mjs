@@ -160,7 +160,7 @@ export const zhHans = {
   "sessionExpiry.dismiss": "关闭",
   "errors.server.rateLimited": "身份验证尝试次数过多，请稍后再试。",
   "errors.server.trustedDeviceRequired": "需要注册受信任设备。",
-  "errors.server.securityAgentNotConnected": "FAST 尚未连接到 Security Agent。请在 Security Agent 控制台中连接 FAST，然后重启 FAST。",
+  "errors.server.securityAgentNotConnected": "FAST 尚未连接到 Security Agent。请在 Security Agent 控制台中连接 FAST，完成连接设置（见 README），然后重启 FAST。",
   "errors.server.securityAgentUnavailable": "无法向 Security Agent 确认，操作已中止。请检查 Security Agent 是否正在运行。",
   "errors.server.securityAgentDenied": "Security Agent 不允许此操作。",
   "errors.server.trustedDeviceRevoked": "此受信任设备已被撤销。",

@@ -194,6 +194,7 @@ main() {
   fi
   trap - ERR
   printf '\n完了: %s で開けます\n' "$url"
+  echo "変更や実行には DevMoter Security Agent への接続が必要です。未接続なら README.ja.md の「Security Agent への接続」を見てください。"
   if [ -n "$backup" ]; then
     echo "退避した変更: git switch $backup で戻せます"
   fi

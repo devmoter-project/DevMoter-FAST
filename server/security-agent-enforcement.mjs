@@ -1,10 +1,11 @@
 /**
  * Asks DevMoter Security Agent before FAST changes something or runs something.
  *
- * Without DEVMOTER_SECURITY_AGENT_URL nothing is asked and FAST works alone.
- * With it, every operation below needs an explicit allow: a missing token, an
- * agent that is down and an unreadable answer all refuse. Reads are never
- * asked, and neither is stopping work, so a running agent can always be stopped.
+ * Every operation below needs an explicit allow: no
+ * DEVMOTER_SECURITY_AGENT_URL, a missing token, an agent that is down and an
+ * unreadable answer all refuse. Reads are never asked, and neither is stopping
+ * work, so a running agent can always be stopped. Signing in is handled before
+ * this check.
  */
 
 const NAME = "[^/]+";
@@ -63,14 +64,14 @@ export function backgroundOperation(kind) {
 
 // The page translates these by their exact text (src/i18n-core.mjs).
 const MESSAGES = {
-  not_connected: "FAST is not connected to Security Agent. Connect FAST in the Security Agent console, then restart FAST.",
+  not_connected: "FAST is not connected to Security Agent. Connect FAST in the Security Agent console, set the FAST connection settings (see README), then restart FAST.",
   unavailable: "Security Agent did not answer, so nothing was done. Check that Security Agent is running.",
   denied: "Security Agent did not allow this operation."
 };
 
 function refusal(reason) {
   const text = String(reason || "");
-  const kind = /no_token|missing_service_token|http_401|^unauthorized$/.test(text) ? "not_connected"
+  const kind = /not_configured|no_token|missing_service_token|http_401|^unauthorized$/.test(text) ? "not_connected"
     : /unavailable|unreachable|timeout|invalid_|malformed|oversized|mismatch|http_/.test(text) ? "unavailable"
       : "denied";
   return Object.assign(new Error(MESSAGES[kind]), {
@@ -86,7 +87,8 @@ export function createSecurityEnforcement(bridge) {
     configured: bridge.configured,
     /** Resolves when `operation` may go ahead; otherwise throws with `status` and `code`. */
     async require(operation) {
-      if (!operation || !bridge.configured) return;
+      if (!operation) return;
+      if (!bridge.configured) throw refusal("security_agent_not_configured");
       const check = await bridge.checkOperation(operation.op);
       if (check.allowed !== true) throw refusal(check.reason);
       const decision = await bridge.authorizeExecution({

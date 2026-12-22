@@ -75,10 +75,15 @@ test("every change needs a decision; reads and stopping work do not", () => {
   for (const method of ["turn/start", "turn/steer", "thread/start", "session/prompt", "anything/new"]) assert.equal(rpcOperation("codex", method).action, "execute");
 });
 
-test("without Security Agent FAST keeps working; with it only an explicit allow passes", async t => {
+test("without Security Agent nothing is changed or run; with it only an explicit allow passes", async t => {
   const work = backgroundOperation("schedule");
   const enforcement = config => createSecurityEnforcement(createFastSecurityAgentBridge(config, { timeoutMs: 500 }));
-  await enforcement(null).require(work);
+  const notConnected = { status: 503, code: "security_agent_not_connected" };
+  await assert.rejects(enforcement(null).require(work), notConnected);
+  await assert.rejects(enforcement(null).require(requestOperation("PUT", "/api/dev/settings")), notConnected);
+  // Reads and stopping work need no decision, connected or not.
+  await enforcement(null).require(requestOperation("GET", "/api/projects"));
+  await enforcement(null).require(requestOperation("POST", "/api/qwen/chat/cancel"));
 
   let allow = true;
   const agent = await startAgent(() => allow);
@@ -160,4 +165,50 @@ test("the running server asks before changing anything and stays stoppable", { t
   assert.equal(down.status, 503);
   assert.equal((await down.json()).code, "security_agent_unavailable");
   assert.equal((await call("GET", "/api/projects")).status, 200, "reading still works");
+});
+
+test("the running server without Security Agent lets the owner sign in and read, but not change or run", { timeout: 60_000 }, async t => {
+  const home = await mkdtemp(join(tmpdir(), "devmoter-unconnected-"));
+  const probe = http.createServer().listen(0, "127.0.0.1");
+  await once(probe, "listening");
+  const port = probe.address().port;
+  await new Promise(done => probe.close(done));
+  const child = spawn(process.execPath, ["server.mjs"], {
+    cwd: repoRoot,
+    env: {
+      PATH: process.env.PATH, HOME: home, POCKET_HOST: "127.0.0.1", POCKET_PORT: String(port),
+      DEVMOTER_AUTH_PASSWORD: "unconnected-integration-password-1234", DEVMOTER_CLI_LOW_MEMORY: "1"
+    },
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+  t.after(async () => {
+    if (child.exitCode === null) { child.kill("SIGKILL"); await once(child, "exit"); }
+    await rm(home, { recursive: true, force: true });
+  });
+  let log = "";
+  child.stderr.on("data", chunk => { log += chunk; });
+  await new Promise((ready, fail) => {
+    child.stdout.on("data", chunk => { log += chunk; if (log.includes("DevMoter FAST:")) ready(); });
+    child.once("exit", () => fail(new Error(log)));
+  });
+
+  const origin = `http://127.0.0.1:${port}`;
+  const cookie = await createLocalFixtureOwnerCookie(home, origin);
+  const call = (method, path, body) => fetch(origin + path, {
+    method, headers: { cookie, origin, "content-type": "application/json", "x-devmoter-operation-id": crypto.randomUUID() },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+
+  assert.equal((await call("GET", "/api/projects")).status, 200);
+  for (const [method, path, body] of [
+    ["PUT", "/api/dev/settings", {}],
+    ["POST", "/api/codex/rpc", { method: "thread/start", params: {} }]
+  ]) {
+    const refused = await call(method, path, body);
+    assert.equal(refused.status, 503, path);
+    const payload = await refused.json();
+    assert.equal(payload.code, "security_agent_not_connected");
+    assert.match(payload.error, /Security Agent console/);
+  }
+  assert.equal((await call("POST", "/api/auth/logout", {})).status, 200);
 });

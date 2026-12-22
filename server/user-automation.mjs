@@ -552,6 +552,7 @@ export function createUserAutomationService({
         result = {
           id: hook.id,
           status: "failed",
+          ...(String(error?.code || "").startsWith("security_agent_") ? { refused: true } : {}),
           sandboxed: plan.sandboxed,
           ...(plan.sandboxed ? {} : { sandboxReason: plan.sandboxReason }),
           error: errorMessage(error).slice(0, 2000)
@@ -639,6 +640,9 @@ export function createUserAutomationService({
           result = await runVerification(run.projectId, {});
         } else {
           result = await emitHook(step.event, { projectId: run.projectId, recipeRunId: run.id });
+          // A hook that Security Agent refused did not run, so the step did not either.
+          const refused = result.results.find(item => item.refused);
+          if (refused) result = { ...result, ok: false, error: refused.error };
         }
         run.results.push({
           stepId: step.id,

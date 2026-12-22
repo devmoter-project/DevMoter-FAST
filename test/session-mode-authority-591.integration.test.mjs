@@ -9,6 +9,7 @@ import { createServer as createNetServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import "./helpers/security-agent.mjs";
 
 // #591: a session's execution mode is server-side state. It is fixed by the
 // create request body, changed only through POST /api/session/{id}/agent

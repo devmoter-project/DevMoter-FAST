@@ -15,7 +15,8 @@
  * - Loopback HTTP only (rejects remote URLs, credentials in URL, redirects).
  * - Never caches positive authorization decisions.
  * - Fails closed when configured and Security Agent is unreachable/malformed.
- * - Opt-in via DEVMOTER_SECURITY_AGENT_URL so standalone FAST continues to work.
+ * - Without DEVMOTER_SECURITY_AGENT_URL the bridge is not configured, and
+ *   `security-agent-enforcement.mjs` refuses every change and run.
  */
 
 import { randomUUID } from "node:crypto";

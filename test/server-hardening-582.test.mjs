@@ -13,6 +13,7 @@ import { readDistStaticFile } from "../server/security-helpers.mjs";
 import { isLoopbackAddress, isLoopbackHost } from "../server/auth.mjs";
 import { createSessionModeMap } from "../server/agent-mode-policy.mjs";
 import { redactLogText } from "../server/secret-redaction.mjs";
+import "./helpers/security-agent.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 

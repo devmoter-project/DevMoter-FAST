@@ -219,6 +219,28 @@ Core principles include:
 
 These controls reduce exposure; they do not make an internet-facing deployment safe. Read [SECURITY.md](./SECURITY.md) and [THREAT_MODEL.md](./THREAT_MODEL.md) before remote use.
 
+## Connect to Security Agent (required)
+
+FAST needs an allow from DevMoter Security Agent before it changes or runs anything. Without a connection, changes and runs are refused with `security_agent_not_connected`, including schedules, GitHub events, autopilot, queued messages, automation verification and hooks. Signing in, reading, stopping and cancelling keep working. This also applies if you update an earlier standalone FAST.
+
+1. Start `devmoter-security serve` (`127.0.0.1:8801`).
+2. Sign in to `http://127.0.0.1:8801/console` as the owner with a second factor, and press *Connect* on **FAST** under *Service connections*. The connection lasts 90 days by default; after that, connect again and restart FAST.
+3. Start FAST with these settings:
+
+```bash
+DEVMOTER_SECURITY_AGENT_URL=http://127.0.0.1:8801 \
+DEVMOTER_FAST_SECURITY_AGENT_TOKEN_FILE="$HOME/.devmoter/security/connections/fast.token" \
+bash scripts/start-pocket.sh
+```
+
+With systemd, add this with `systemctl --user edit devmoter-fast.service`, then run `systemctl --user restart devmoter-fast.service`.
+
+```ini
+[Service]
+Environment=DEVMOTER_SECURITY_AGENT_URL=http://127.0.0.1:8801
+Environment=DEVMOTER_FAST_SECURITY_AGENT_TOKEN_FILE=%h/.devmoter/security/connections/fast.token
+```
+
 ## Install
 
 ### Requirements
