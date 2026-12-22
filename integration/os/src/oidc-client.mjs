@@ -313,7 +313,8 @@ export function createOidcRelyingParty(config, options = {}) {
   async function introspectToken(token, { interactive = false } = {}) {
     if (!configured || !securityOrigin) return { reachable: false, active: false };
     try {
-      const params = { token };
+      // Security Agent answers `active: false` to a caller that does not name itself.
+      const params = { token, client_id: productId };
       if (interactive) params.interactive = '1';
       const body = new URLSearchParams(params).toString();
       const res = await fetchJsonSafe(`${securityOrigin}/v1/oidc/introspect`, {
