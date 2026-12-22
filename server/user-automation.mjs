@@ -327,6 +327,7 @@ export function createUserAutomationService({
   resolveProject,
   executeTask,
   runVerification,
+  authorizeHook = async () => {},
   env,
   spawnSync: spawnSyncImpl = spawnSync,
   execFile: execFileImpl = execFileAsync
@@ -531,6 +532,7 @@ export function createUserAutomationService({
 
       let result;
       try {
+        await authorizeHook();
         const execResult = await execFileImpl(plan.command, plan.args, {
           cwd: plan.cwd,
           timeout: hook.timeoutMs,

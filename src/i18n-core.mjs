@@ -21,6 +21,9 @@ const LOCALE_TAGS = Object.freeze({
 });
 
 const SERVER_MESSAGE_KEYS = Object.freeze({
+  "FAST is not connected to Security Agent. Connect FAST in the Security Agent console, then restart FAST.": "errors.server.securityAgentNotConnected",
+  "Security Agent did not answer, so nothing was done. Check that Security Agent is running.": "errors.server.securityAgentUnavailable",
+  "Security Agent did not allow this operation.": "errors.server.securityAgentDenied",
   "Authentication required": "errors.server.authRequired",
   "DevMoter authentication required.": "errors.server.authRequired",
   "Too many authentication attempts. Try again later.": "errors.server.rateLimited",
