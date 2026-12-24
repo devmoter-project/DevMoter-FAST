@@ -29,12 +29,12 @@
     "playwright": "1.66.1",
     "typescript": "^7.1.2",
     "typescript-legacy": "npm:typescript@5.9.3",
-    "vite": "^8.4.4"
+    "vite": "^8.4.5"
   },
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "@simplewebauthn/server": "14.2.1",
-    "dompurify": "^3.5.1",
+    "dompurify": "^3.5.2",
     "marked": "^18.4.2",
     "oauth4webapi": "3.8.9",
     "react": "19.3.1",
