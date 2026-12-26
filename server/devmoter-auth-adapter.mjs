@@ -10,6 +10,8 @@
 // throws. Legacy product authentication is untouched by this module and must
 // not be removed or weakened until Auth is complete and live-verified.
 // No unauthenticated fallback. No secrets are logged or embedded in errors.
+// OIDC (authorize URL and discovery) is not part of this adapter: Security Agent is the only OIDC issuer
+// (DevMoter-Auth ADR 0003). This module only checks Auth evidence.
 
 export const DEVMOTER_AUTH_DEFAULT_ISSUER = "http://127.0.0.1:8787";
 export const DEVMOTER_AUTH_SCHEMA_VERSION = "1.0";
@@ -97,22 +99,6 @@ export async function verifyEvidence(evidence, options = {}) {
   return principal;
 }
 
-/** OAuth Authorization Code + PKCE S256 request URL (Auth oauth.py contract).
- *  Implicit/password grants and plain PKCE are never produced. */
-export function buildAuthorizationRequest({ issuer = DEVMOTER_AUTH_DEFAULT_ISSUER, clientId, redirectUri, state, nonce, codeChallenge, allowTailscaleServeIssuer = false } = {}) {
-  const base = validateIssuerUrl(issuer, { allowTailscaleServeIssuer });
-  if (!clientId || !redirectUri || !state || !nonce || !codeChallenge) fail("auth_oauth_request_incomplete");
-  let redirect;
-  try { redirect = new URL(String(redirectUri)); } catch { fail("auth_oauth_redirect_invalid"); }
-  if (!(redirect.protocol === "https:" || (redirect.protocol === "http:" && isLoopback(redirect.hostname)))) fail("auth_oauth_redirect_invalid");
-  const q = new URLSearchParams({
-    response_type: "code", client_id: String(clientId), redirect_uri: redirect.toString(),
-    state: String(state), nonce: String(nonce),
-    code_challenge: String(codeChallenge), code_challenge_method: "S256",
-  });
-  return `${base}/oauth/authorize?${q.toString()}`;
-}
-
 export function createDevMoterAuthAdapter(config = {}) {
   const {
     enabled = false,
@@ -121,8 +107,6 @@ export function createDevMoterAuthAdapter(config = {}) {
     allowTailscaleServeIssuer = false,
     verifySignature = null,
     introspect = null,
-    fetchImpl = globalThis.fetch,
-    timeoutMs = 3000,
   } = config;
   const expectedIssuer = validateIssuerUrl(issuer, { allowTailscaleServeIssuer });
   return Object.freeze({
@@ -137,24 +121,6 @@ export function createDevMoterAuthAdapter(config = {}) {
         ...options, issuer: expectedIssuer, audience,
         allowTailscaleServeIssuer, verifySignature, introspect,
       });
-    },
-    /** Discovery is informational until Auth implements signing/JWKS.
-     *  If discovery says signing is unimplemented, this throws. */
-    async fetchDiscovery() {
-      if (typeof fetchImpl !== "function") fail("auth_verification_unavailable");
-      let res;
-      try {
-        res = await fetchImpl(`${expectedIssuer}/.well-known/openid-configuration`, {
-          method: "GET", redirect: "error",
-          signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined,
-        });
-      } catch { fail("auth_discovery_unreachable"); }
-      if (!res || res.ok !== true) fail("auth_discovery_unreachable");
-      let doc;
-      try { doc = await res.json(); } catch { fail("auth_discovery_malformed"); }
-      if (!doc || doc.issuer !== expectedIssuer) fail("auth_discovery_issuer_mismatch");
-      if (doc.signing_implemented !== true || doc.jwks_implemented !== true) fail("auth_verification_unavailable");
-      return doc;
     },
   });
 }

@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEVMOTER_AUTH_AUDIENCE, buildAuthorizationRequest, createDevMoterAuthAdapter,
+  DEVMOTER_AUTH_AUDIENCE, createDevMoterAuthAdapter,
   validateEvidenceShape, validateIssuerUrl, verifyEvidence,
 } from "../server/devmoter-auth-adapter.mjs";
 
@@ -48,16 +48,9 @@ test("issuer policy: loopback only by default, no public http", () => {
   assert.equal(code(() => validateIssuerUrl("https://host.example.ts.net")), "auth_issuer_not_allowed");
   assert.equal(validateIssuerUrl("https://host.example.ts.net", { allowTailscaleServeIssuer: true }), "https://host.example.ts.net");
 });
-test("discovery without signing/JWKS fails closed", async () => {
-  const a = createDevMoterAuthAdapter({
-    enabled: true,
-    fetchImpl: async () => ({ ok: true, json: async () => ({ issuer: "http://127.0.0.1:8787", signing_implemented: false, jwks_implemented: false }) }),
-  });
-  assert.equal(await acode(a.fetchDiscovery()), "auth_verification_unavailable");
-});
-test("authorization request is code + PKCE S256 only", () => {
-  const url = buildAuthorizationRequest({ clientId: "devmoter:fast", redirectUri: "http://127.0.0.1:3000/callback", state: "s", nonce: "n", codeChallenge: "c".repeat(43) });
-  assert.match(url, /response_type=code/);
-  assert.match(url, /code_challenge_method=S256/);
-  assert.equal(code(() => buildAuthorizationRequest({ clientId: "x", redirectUri: "http://evil.example/cb", state: "s", nonce: "n", codeChallenge: "c" })), "auth_oauth_redirect_invalid");
+
+test("OIDC is not part of this adapter: Security Agent is the only issuer (ADR 0003)", () => {
+  const a = createDevMoterAuthAdapter({ enabled: true });
+  assert.equal("fetchDiscovery" in a, false);
+  assert.equal(typeof a.authenticate, "function");
 });
